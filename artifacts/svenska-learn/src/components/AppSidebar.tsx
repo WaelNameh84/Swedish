@@ -81,6 +81,7 @@ const mainLinks: NavItem[] = [
   { href: "/lessons", label: "الدروس", icon: BookOpen },
   { href: "/dictionary", label: "القاموس", icon: BookMarked },
   { href: "/verbs", label: "الأفعال", icon: Languages },
+  { href: "/pronouns", label: "الضمائر", icon: BookOpen },
   { href: "/conversations", label: "المحادثات", icon: MessageCircle },
 ];
 
