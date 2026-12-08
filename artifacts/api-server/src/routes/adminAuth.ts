@@ -1,73 +1,59 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import {
-  ADMIN_COOKIE_NAME,
-  ADMIN_COOKIE_MAX_AGE_MS,
   checkAdminPassword,
-  createAdminSessionToken,
-  isValidAdminSession,
   getIsAdminForUser,
   setIsAdminForUser,
 } from "../middlewares/adminAuth";
 
 const router = Router();
 
-// POST /admin/auth/login
-// Claims (or re-confirms) admin access for the caller's own Clerk account.
-// The caller must already be signed in with a normal account — the password
-// is a one-time claim, after which that account controls everything and can
-// just sign in normally from then on (no more password prompt).
+// POST /admin/auth/login — grants admin rights to the currently signed-in account.
 router.post("/admin/auth/login", async (req, res) => {
-  const { password } = req.body as { password?: string };
-
-  const auth = getAuth(req);
-  const userId = auth?.userId;
+  const userId = getAuth(req)?.userId;
   if (!userId) {
-    return res.status(401).json({ error: "يلزم تسجيل الدخول بحسابك العادي أولاً قبل إدخال كلمة مرور المسؤول" });
+    return res.status(401).json({ error: "يلزم تسجيل الدخول بحسابك أولاً قبل إدخال كلمة مرور المسؤول" });
   }
-
   if (!process.env.ADMIN_PASSWORD) {
     return res.status(503).json({ error: "لم يتم ضبط كلمة مرور المسؤول في هذه البيئة" });
   }
-
+  const { password } = req.body as { password?: string };
   if (typeof password !== "string" || !checkAdminPassword(password)) {
     return res.status(401).json({ error: "كلمة المرور غير صحيحة" });
   }
 
-  await setIsAdminForUser(userId, true);
-
-  // Also set the legacy cookie so any code still relying on it keeps working.
-  res.cookie(ADMIN_COOKIE_NAME, createAdminSessionToken(), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: ADMIN_COOKIE_MAX_AGE_MS,
-  });
-  return res.json({ ok: true });
+  try {
+    await setIsAdminForUser(userId, true);
+    return res.json({ ok: true });
+  } catch (error) {
+    req.log.error({ error }, "Failed to grant admin access");
+    return res.status(500).json({ error: "تعذر تفعيل صلاحية المسؤول" });
+  }
 });
 
-// POST /admin/auth/logout
-router.post("/admin/auth/logout", (_req, res) => {
-  res.clearCookie(ADMIN_COOKIE_NAME);
-  return res.json({ ok: true });
+// POST /admin/auth/logout — revoke admin rights from this account.
+router.post("/admin/auth/logout", async (req, res) => {
+  const userId = getAuth(req)?.userId;
+  if (!userId) return res.status(401).json({ error: "يلزم تسجيل الدخول أولاً" });
+  try {
+    await setIsAdminForUser(userId, false);
+    return res.json({ ok: true });
+  } catch (error) {
+    req.log.error({ error }, "Failed to revoke admin access");
+    return res.status(500).json({ error: "تعذر تسجيل خروج المسؤول" });
+  }
 });
 
-// GET /admin/auth/session
-// Authenticated if either the legacy password-session cookie is valid, or
-// the signed-in Clerk account has already claimed admin access.
+// GET /admin/auth/session — checks the current Clerk user's persisted admin grant.
 router.get("/admin/auth/session", async (req, res) => {
-  if (isValidAdminSession(req.cookies?.[ADMIN_COOKIE_NAME])) {
-    return res.json({ authenticated: true });
+  const userId = getAuth(req)?.userId;
+  if (!userId) return res.json({ authenticated: false });
+  try {
+    return res.json({ authenticated: await getIsAdminForUser(userId) });
+  } catch (error) {
+    req.log.error({ error }, "Failed to read admin session");
+    return res.status(500).json({ authenticated: false });
   }
-
-  const auth = getAuth(req);
-  const userId = auth?.userId;
-  if (userId) {
-    const isAdmin = await getIsAdminForUser(userId);
-    if (isAdmin) return res.json({ authenticated: true });
-  }
-
-  return res.json({ authenticated: false });
 });
 
 export default router;
