@@ -120,13 +120,15 @@ router.post("/content-studio/drafts/:id/publish", async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: "معرّف المسودة غير صالح" });
-    const [row] = await db.select().from(aiHistoryTable)
-      .where(and(eq(aiHistoryTable.id, id), eq(aiHistoryTable.toolName, "content_draft_pending"))).limit(1);
-    if (!row) return res.status(404).json({ error: "المسودة غير موجودة أو سبق نشرها" });
-    const draft = parseStored(row);
-    if (!draft) return res.status(422).json({ error: "المسودة المخزنة غير صالحة" });
-
     const published = await db.transaction(async (tx) => {
+      // Lock the pending draft so concurrent publish clicks cannot create duplicates.
+      const [row] = await tx.select().from(aiHistoryTable)
+        .where(and(eq(aiHistoryTable.id, id), eq(aiHistoryTable.toolName, "content_draft_pending")))
+        .for("update").limit(1);
+      if (!row) return { status: 404 as const };
+      const draft = parseStored(row);
+      if (!draft) return { status: 422 as const };
+
       const [conversation] = await tx.insert(conversationsTable).values({
         title: draft.title,
         titleAr: draft.titleAr,
@@ -158,10 +160,12 @@ router.post("/content-studio/drafts/:id/publish", async (req, res) => {
 
       await tx.update(aiHistoryTable).set({ toolName: "content_draft_published" })
         .where(eq(aiHistoryTable.id, id));
-      return { id: conversation.id };
+      return { status: 201 as const, id: conversation.id, title: draft.title };
     });
 
-    return res.status(201).json({ published: true, conversationId: published.id, title: draft.title });
+    if (published.status === 404) return res.status(404).json({ error: "المسودة غير موجودة أو سبق نشرها" });
+    if (published.status === 422) return res.status(422).json({ error: "المسودة المخزنة غير صالحة" });
+    return res.status(201).json({ published: true, conversationId: published.id, title: published.title });
   } catch (err) {
     req.log.error({ err }, "Content draft publishing failed");
     return res.status(500).json({ error: "تعذر نشر المحتوى" });
