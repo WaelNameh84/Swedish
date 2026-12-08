@@ -84,7 +84,7 @@ router.post("/webauthn/register-verify", requireAuth, async (req, res) => {
     const response = req.body as RegistrationResponseJSON;
     const expectedChallenge = takeChallenge(`register:${userId}`);
     if (!expectedChallenge) {
-      return res.status(400).json({ error: "انتهت صلاحية طلب التفعيل، حاول مرة أخرى" });
+      return void res.status(400).json({ error: "انتهت صلاحية طلب التفعيل، حاول مرة أخرى" });
     }
 
     const verification = await verifyRegistrationResponse({
@@ -95,7 +95,7 @@ router.post("/webauthn/register-verify", requireAuth, async (req, res) => {
     });
 
     if (!verification.verified || !verification.registrationInfo) {
-      return res.status(400).json({ error: "تعذر تأكيد البصمة" });
+      return void res.status(400).json({ error: "تعذر تأكيد البصمة" });
     }
 
     const { credential } = verification.registrationInfo;
@@ -173,7 +173,7 @@ router.post("/webauthn/login-verify", async (req, res) => {
     ) as { challenge: string };
     const expectedChallenge = takeChallenge(clientData.challenge);
     if (!expectedChallenge) {
-      return res.status(400).json({ error: "انتهت صلاحية طلب الدخول، حاول مرة أخرى" });
+      return void res.status(400).json({ error: "انتهت صلاحية طلب الدخول، حاول مرة أخرى" });
     }
 
     const [stored] = await db
@@ -181,7 +181,7 @@ router.post("/webauthn/login-verify", async (req, res) => {
       .from(webauthnCredentialsTable)
       .where(eq(webauthnCredentialsTable.credentialId, response.id));
     if (!stored) {
-      return res.status(404).json({ error: "هذا الجهاز غير مسجّل للدخول بالبصمة" });
+      return void res.status(404).json({ error: "هذا الجهاز غير مسجّل للدخول بالبصمة" });
     }
 
     const verification = await verifyAuthenticationResponse({
@@ -197,7 +197,7 @@ router.post("/webauthn/login-verify", async (req, res) => {
     });
 
     if (!verification.verified) {
-      return res.status(401).json({ error: "تعذر تأكيد البصمة" });
+      return void res.status(401).json({ error: "تعذر تأكيد البصمة" });
     }
 
     await db
