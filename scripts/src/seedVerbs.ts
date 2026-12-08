@@ -1872,6 +1872,193 @@ const verbs = [
       { form: "imperativ", sentence: "___ mig lyfta det här!", answer: "Hjälp", translation: "ساعدني في رفع هذا!" },
     ],
   },
+  {
+    infinitiv: "ansöka", presens: "ansöker", preteritum: "ansökte",
+    supinum: "ansökt", imperativ: "ansök", futurum: "ska ansöka",
+    presensParticip: "ansökande", perfektParticip: "ansökt",
+    passivPresens: "ansöks", passivPreteritum: "ansöktes",
+    translation: "يسعى / يقدّم طلباً", phonetic: "/ˈanˌsøːka/",
+    group: "2a", level: "B1", category: "arbete",
+    imageUrl: IMG.work, notes: "ansöka om = يتقدم بطلب للحصول على",
+    examples: [
+      { sv: "Jag ska ansöka om ett nytt jobb.", ar: "سأتقدم بطلب لوظيفة جديدة." },
+      { sv: "Hon ansökte om studiestöd förra veckan.", ar: "قدمت طلباً للحصول على دعم الدراسة الأسبوع الماضي." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Jag ska ansöka om ett nytt jobb.", answer: "ansöker", translation: "سأتقدم بطلب لوظيفة جديدة." },
+      { form: "preteritum", sentence: "Hon ___ om studiestöd förra veckan.", answer: "ansökte", translation: "قدمت طلباً للحصول على دعم الدراسة الأسبوع الماضي." },
+    ],
+  },
+  {
+    infinitiv: "boka", presens: "bokar", preteritum: "bokade",
+    supinum: "bokat", imperativ: "boka", futurum: "ska boka",
+    presensParticip: "bokande", perfektParticip: "bokad",
+    passivPresens: "bokas", passivPreteritum: "bokades",
+    translation: "يحجز", phonetic: "/ˈbuːka/",
+    group: "1", level: "A2", category: "vardag",
+    imageUrl: IMG.work, notes: "boka tid = يحجز موعداً.",
+    examples: [
+      { sv: "Jag vill boka en tid hos läkaren.", ar: "أريد حجز موعد عند الطبيب." },
+      { sv: "Vi bokade biljetterna på nätet.", ar: "حجزنا التذاكر عبر الإنترنت." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Jag vill boka en tid hos läkaren.", answer: "bokar", translation: "أريد حجز موعد عند الطبيب." },
+      { form: "preteritum", sentence: "Vi ___ biljetterna på nätet.", answer: "bokade", translation: "حجزنا التذاكر عبر الإنترنت." },
+    ],
+  },
+  {
+    infinitiv: "avboka", presens: "avbokar", preteritum: "avbokade",
+    supinum: "avbokat", imperativ: "avboka", futurum: "ska avboka",
+    presensParticip: "avbokande", perfektParticip: "avbokad",
+    passivPresens: "avbokas", passivPreteritum: "avbokades",
+    translation: "يلغي حجزاً", phonetic: "/ˈɑːvˌbuːka/",
+    group: "1", level: "B1", category: "vardag",
+    imageUrl: IMG.work, notes: "avboka en tid = يلغي موعداً محجوزاً.",
+    examples: [
+      { sv: "Jag måste avboka mitt möte.", ar: "يجب أن ألغي اجتماعي." },
+      { sv: "Hon avbokade hotellrummet.", ar: "ألغت غرفة الفندق." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Jag måste avboka mitt möte.", answer: "avbokar", translation: "يجب أن ألغي اجتماعي." },
+      { form: "preteritum", sentence: "Hon ___ hotellrummet.", answer: "avbokade", translation: "ألغت غرفة الفندق." },
+    ],
+  },
+  {
+    infinitiv: "glömma", presens: "glömmer", preteritum: "glömde",
+    supinum: "glömt", imperativ: "glöm", futurum: "ska glömma",
+    presensParticip: "glömmande", perfektParticip: "glömd",
+    passivPresens: "glöms", passivPreteritum: "glömdes",
+    translation: "ينسى", phonetic: "/ˈɡlœmːa/",
+    group: "2b", level: "A2", category: "minne",
+    imageUrl: IMG.work, notes: "glömma bort = ينسى تماماً.",
+    examples: [
+      { sv: "Glöm inte ditt pass!", ar: "لا تنس جواز سفرك!" },
+      { sv: "Jag glömde nycklarna på jobbet.", ar: "نسيت المفاتيح في العمل." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Glöm inte ditt pass!", answer: "glömmer", translation: "لا تنس جواز سفرك!" },
+      { form: "preteritum", sentence: "Jag ___ nycklarna på jobbet.", answer: "glömde", translation: "نسيت المفاتيح في العمل." },
+    ],
+  },
+  {
+    infinitiv: "hyra", presens: "hyr", preteritum: "hyrde",
+    supinum: "hyrt", imperativ: "hyr", futurum: "ska hyra",
+    presensParticip: "hyrande", perfektParticip: "hyrd",
+    passivPresens: "hyrs", passivPreteritum: "hyrdes",
+    translation: "يستأجر / يؤجر", phonetic: "/hyːra/",
+    group: "2a", level: "A2", category: "boende",
+    imageUrl: IMG.work, notes: "hyra en lägenhet = يستأجر شقة.",
+    examples: [
+      { sv: "Vi hyr en lägenhet i Uppsala.", ar: "نستأجر شقة في أوبسالا." },
+      { sv: "Han hyrde en bil under semestern.", ar: "استأجر سيارة خلال العطلة." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Vi ___ en lägenhet i Uppsala.", answer: "hyr", translation: "نستأجر شقة في أوبسالا." },
+      { form: "preteritum", sentence: "Han ___ en bil under semestern.", answer: "hyrde", translation: "استأجر سيارة خلال العطلة." },
+    ],
+  },
+  {
+    infinitiv: "skicka", presens: "skickar", preteritum: "skickade",
+    supinum: "skickat", imperativ: "skicka", futurum: "ska skicka",
+    presensParticip: "skickande", perfektParticip: "skickad",
+    passivPresens: "skickas", passivPreteritum: "skickades",
+    translation: "يرسل", phonetic: "/ˈɧɪkːa/",
+    group: "1", level: "A1", category: "kommunikation",
+    imageUrl: IMG.work, notes: "skicka in = يرسل أو يقدم رسمياً.",
+    examples: [
+      { sv: "Jag ska skicka in blanketten i dag.", ar: "سأرسل الاستمارة اليوم." },
+      { sv: "Hon skickade ett meddelande till mig.", ar: "أرسلت لي رسالة." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Jag ska skicka in blanketten i dag.", answer: "skickar", translation: "سأرسل الاستمارة اليوم." },
+      { form: "preteritum", sentence: "Hon ___ ett meddelande till mig.", answer: "skickade", translation: "أرسلت لي رسالة." },
+    ],
+  },
+  {
+    infinitiv: "behöva", presens: "behöver", preteritum: "behövde",
+    supinum: "behövt", imperativ: "behöv", futurum: "ska behöva",
+    presensParticip: "behövande", perfektParticip: "behövd",
+    passivPresens: "behövs", passivPreteritum: "behövdes",
+    translation: "يحتاج", phonetic: "/bəˈhøːva/",
+    group: "2a", level: "A1", category: "vardag",
+    imageUrl: IMG.work, notes: "behöva hjälp = يحتاج إلى مساعدة.",
+    examples: [
+      { sv: "Behöver du hjälp?", ar: "هل تحتاج إلى مساعدة؟" },
+      { sv: "Vi behövde mer tid för uppgiften.", ar: "احتجنا إلى وقت إضافي للمهمة." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "___ du hjälp?", answer: "behöver", translation: "هل تحتاج إلى مساعدة؟" },
+      { form: "preteritum", sentence: "Vi ___ mer tid för uppgiften.", answer: "behövde", translation: "احتجنا إلى وقت إضافي للمهمة." },
+    ],
+  },
+  {
+    infinitiv: "hinna", presens: "hinner", preteritum: "hann",
+    supinum: "hunnit", imperativ: "hinn", futurum: "ska hinna",
+    presensParticip: "hinnande", perfektParticip: "hunnen",
+    passivPresens: "hinns", passivPreteritum: "hanns",
+    translation: "يلحق بالوقت / يجد وقتاً", phonetic: "/ˈhɪnːa/",
+    group: "oregelbundet", level: "B1", category: "tid",
+    imageUrl: IMG.work, notes: "hinna med = يتمكن من إنجاز شيء في الوقت.",
+    examples: [
+      { sv: "Jag hinner inte med bussen.", ar: "لن ألحق بالحافلة." },
+      { sv: "Vi hann avsluta arbetet före lunch.", ar: "تمكنا من إنهاء العمل قبل الغداء." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Jag ___ inte med bussen.", answer: "hinner", translation: "لن ألحق بالحافلة." },
+      { form: "preteritum", sentence: "Vi ___ avsluta arbetet före lunch.", answer: "hann", translation: "تمكنا من إنهاء العمل قبل الغداء." },
+    ],
+  },
+  {
+    infinitiv: "låna", presens: "lånar", preteritum: "lånade",
+    supinum: "lånat", imperativ: "låna", futurum: "ska låna",
+    presensParticip: "lånande", perfektParticip: "lånad",
+    passivPresens: "lånas", passivPreteritum: "lånades",
+    translation: "يستعير / يقرض", phonetic: "/ˈloːna/",
+    group: "1", level: "A2", category: "vardag",
+    imageUrl: IMG.work, notes: "låna av någon = يستعير من شخص.",
+    examples: [
+      { sv: "Kan jag låna din penna?", ar: "هل يمكنني استعارة قلمك؟" },
+      { sv: "Hon lånade pengar av sin syster.", ar: "استعارت مالاً من أختها." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Kan jag låna din penna?", answer: "lånar", translation: "هل يمكنني استعارة قلمك؟" },
+      { form: "preteritum", sentence: "Hon ___ pengar av sin syster.", answer: "lånade", translation: "استعارت مالاً من أختها." },
+    ],
+  },
+  {
+    infinitiv: "förklara", presens: "förklarar", preteritum: "förklarade",
+    supinum: "förklarat", imperativ: "förklara", futurum: "ska förklara",
+    presensParticip: "förklarande", perfektParticip: "förklarad",
+    passivPresens: "förklaras", passivPreteritum: "förklarades",
+    translation: "يشرح", phonetic: "/fœrˈklɑːra/",
+    group: "1", level: "A2", category: "kommunikation",
+    imageUrl: IMG.work, notes: "förklara något för någon = يشرح شيئاً لشخص.",
+    examples: [
+      { sv: "Kan du förklara reglerna igen?", ar: "هل يمكنك شرح القواعد مرة أخرى؟" },
+      { sv: "Läraren förklarade uppgiften tydligt.", ar: "شرح المعلم المهمة بوضوح." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Kan du förklara reglerna igen?", answer: "förklarar", translation: "هل يمكنك شرح القواعد مرة أخرى؟" },
+      { form: "preteritum", sentence: "Läraren ___ uppgiften tydligt.", answer: "förklarade", translation: "شرح المعلم المهمة بوضوح." },
+    ],
+  },
+  {
+    infinitiv: "lyckas", presens: "lyckas", preteritum: "lyckades",
+    supinum: "lyckats", imperativ: "lyckas", futurum: "ska lyckas",
+    presensParticip: "lyckande", perfektParticip: "lyckad",
+    passivPresens: "lyckas", passivPreteritum: "lyckades",
+    translation: "ينجح / يتمكن", phonetic: "/ˈlʏkːas/",
+    group: "1", level: "B1", category: "resultat",
+    imageUrl: IMG.work, notes: "lyckas med = ينجح في.",
+    examples: [
+      { sv: "Du kommer att lyckas med provet.", ar: "ستنجح في الامتحان." },
+      { sv: "Hon lyckades lösa problemet.", ar: "نجحت في حل المشكلة." },
+    ],
+    quizSentences: [
+      { form: "presens", sentence: "Du kommer att ___ med provet.", answer: "lyckas", translation: "ستنجح في الامتحان." },
+      { form: "preteritum", sentence: "Hon ___ lösa problemet.", answer: "lyckades", translation: "نجحت في حل المشكلة." },
+    ],
+  },
 ];
 
 // Fix duplicate infinitiv (stänga added twice, replace with läsa)
@@ -1881,13 +2068,6 @@ const uniqueVerbs = verbs.filter((v, i, arr) =>
 
 async function seed() {
   console.log("🌱 Seeding verbs...");
-  const existing = await db.select().from(verbsTable).limit(1);
-  if (existing.length > 0) {
-    console.log("⏭️  Verbs already seeded, skipping.");
-    process.exit(0);
-  }
-  await db.delete(verbsTable);
-  console.log("🗑️  Cleared existing verbs");
 
   for (let i = 0; i < uniqueVerbs.length; i++) {
     const v = uniqueVerbs[i];
@@ -1911,11 +2091,22 @@ async function seed() {
       notes: v.notes ?? null,
       examples: v.examples,
       quizSentences: v.quizSentences,
+    }).onConflictDoUpdate({
+      target: verbsTable.infinitiv,
+      set: {
+        presens: v.presens, preteritum: v.preteritum, supinum: v.supinum,
+        imperativ: v.imperativ, futurum: v.futurum, presensParticip: v.presensParticip,
+        perfektParticip: v.perfektParticip, passivPresens: v.passivPresens ?? null,
+        passivPreteritum: v.passivPreteritum ?? null, translation: v.translation,
+        phonetic: v.phonetic, group: v.group, level: v.level, category: v.category,
+        imageUrl: v.imageUrl ?? null, notes: v.notes ?? null, examples: v.examples,
+        quizSentences: v.quizSentences,
+      },
     });
     console.log(`✅ [${i + 1}/${uniqueVerbs.length}] ${v.infinitiv} — ${v.translation}`);
   }
 
-  console.log(`\n🎉 Seeded ${uniqueVerbs.length} verbs!`);
+  console.log(`\n🎉 Upserted ${uniqueVerbs.length} verbs!`);
   process.exit(0);
 }
 
