@@ -51,7 +51,7 @@ router.get("/lessons/recent", async (req, res) => {
       .limit(1);
 
     if (rows.length === 0) {
-      return res.status(404).json({ error: "No lessons found" });
+      return void res.status(404).json({ error: "No lessons found" });
     }
 
     const row = rows[0];
