@@ -50,14 +50,14 @@ router.get("/learning/daily", async (req, res) => {
       totalWords
         ? db.select().from(dictionaryTable)
             .orderBy(asc(dictionaryTable.id))
-            .limit(DAILY_WORDS)
-            .offset((dayIndex * DAILY_WORDS) % totalWords)
+            .limit(totalWords <= DAILY_WORDS ? DAILY_WORDS : DAILY_WORDS)
+            .offset(totalWords <= DAILY_WORDS ? 0 : (dayIndex * DAILY_WORDS) % totalWords)
         : Promise.resolve([]),
       totalVerbs
         ? db.select().from(verbsTable)
             .orderBy(asc(verbsTable.id))
             .limit(DAILY_VERBS)
-            .offset((dayIndex * DAILY_VERBS) % totalVerbs)
+            .offset(totalVerbs <= DAILY_VERBS ? 0 : (dayIndex * DAILY_VERBS) % totalVerbs)
         : Promise.resolve([]),
     ]);
 
@@ -75,6 +75,14 @@ router.get("/learning/daily", async (req, res) => {
     ]);
 
     const selectedConversation = conversationRows[0];
+    const wordOffset = totalWords ? (dayIndex * DAILY_WORDS) % totalWords : 0;
+    const verbOffset = totalVerbs ? (dayIndex * DAILY_VERBS) % totalVerbs : 0;
+    const selectedWords = totalWords <= DAILY_WORDS
+      ? [...wordRows.slice(wordOffset), ...wordRows.slice(0, wordOffset)]
+      : [...wordRows, ...firstWords];
+    const selectedVerbs = totalVerbs <= DAILY_VERBS
+      ? [...verbRows.slice(verbOffset), ...verbRows.slice(0, verbOffset)]
+      : [...verbRows, ...firstVerbs];
     const lines = selectedConversation
       ? await db.select().from(conversationLinesTable)
           .where(eq(conversationLinesTable.conversationId, selectedConversation.id))
@@ -110,7 +118,7 @@ router.get("/learning/daily", async (req, res) => {
             })),
           }
         : null,
-      words: [...wordRows, ...firstWords].map((word) => ({
+      words: selectedWords.map((word) => ({
         id: word.id,
         word: word.word,
         translation: word.translation,
@@ -121,7 +129,7 @@ router.get("/learning/daily", async (req, res) => {
         level: word.level,
         examples: word.examples ?? [],
       })),
-      verbs: [...verbRows, ...firstVerbs].map((verb) => ({
+      verbs: selectedVerbs.map((verb) => ({
         id: verb.id,
         infinitiv: verb.infinitiv,
         presens: verb.presens,
