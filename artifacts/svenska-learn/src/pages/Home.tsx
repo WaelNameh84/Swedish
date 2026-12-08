@@ -52,7 +52,7 @@ const container = {
 };
 const item: Variants = {
   hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 280, damping: 22 } },
+  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 280, damping: 22 } },
 };
 
 /* ─── Level Picker ───────────────────────────────────────────────── */
