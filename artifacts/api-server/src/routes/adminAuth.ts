@@ -43,13 +43,13 @@ router.post("/admin/auth/login", async (req, res) => {
     secure: process.env.NODE_ENV === "production",
     maxAge: ADMIN_COOKIE_MAX_AGE_MS,
   });
-  res.json({ ok: true });
+  return res.json({ ok: true });
 });
 
 // POST /admin/auth/logout
 router.post("/admin/auth/logout", (_req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME);
-  res.json({ ok: true });
+  return res.json({ ok: true });
 });
 
 // GET /admin/auth/session
@@ -67,7 +67,7 @@ router.get("/admin/auth/session", async (req, res) => {
     if (isAdmin) return res.json({ authenticated: true });
   }
 
-  res.json({ authenticated: false });
+  return res.json({ authenticated: false });
 });
 
 export default router;
