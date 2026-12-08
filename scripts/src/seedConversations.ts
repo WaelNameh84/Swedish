@@ -1,4 +1,5 @@
 import { db, conversationsTable, conversationLinesTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 
 const IMG = {
   airport:    "https://media.gettyimages.com/id/1369603867/photo/passengers-at-an-airport-with-luggage.jpg?s=612x612&w=0&k=20&c=dFOkKw8nVYBlcBMzWECxNmOvYg6fvgPGLx_SIHJrPcA=",
@@ -2077,52 +2078,58 @@ const scenarios: ScenarioData[] = [
 ];
 
 async function seed() {
-  console.log("🌱 Seeding conversations...");
-  const existing = await db.select().from(conversationsTable).limit(1);
-  if (existing.length > 0) {
-    console.log("⏭️  Conversations already seeded, skipping.");
-    process.exit(0);
-  }
-  await db.delete(conversationLinesTable);
-  await db.delete(conversationsTable);
-  console.log("🗑️  Cleared existing conversations");
+  console.log("🌱 Synchronizing conversations without deleting unrelated content...");
 
   for (let i = 0; i < scenarios.length; i++) {
     const s = scenarios[i];
-    const [conv] = await db.insert(conversationsTable).values({
-      title: s.title,
-      titleAr: s.titleAr,
-      scenario: s.scenario,
-      category: s.category,
-      difficulty: s.difficulty,
-      emoji: s.emoji,
-      imageUrl: s.imageUrl,
-      durationMinutes: s.durationMinutes,
-      vocabList: s.vocabList,
-      grammarTips: s.grammarTips,
-      culturalNotes: s.culturalNotes,
-      usefulPhrases: s.usefulPhrases,
-    }).returning();
+    await db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select()
+        .from(conversationsTable)
+        .where(eq(conversationsTable.scenario, s.scenario))
+        .limit(1);
 
-    for (let j = 0; j < s.lines.length; j++) {
-      const line = s.lines[j];
-      await db.insert(conversationLinesTable).values({
-        conversationId: conv.id,
-        orderIndex: j,
-        speaker: line.speaker,
-        speakerName: line.speakerName,
-        speakerRole: line.speakerRole,
-        textSv: line.textSv,
-        textAr: line.textAr,
-        phonetic: line.phonetic || null,
-        noteAr: line.noteAr || null,
-      });
-    }
+      const values = {
+        title: s.title,
+        titleAr: s.titleAr,
+        scenario: s.scenario,
+        category: s.category,
+        difficulty: s.difficulty,
+        emoji: s.emoji,
+        imageUrl: s.imageUrl,
+        durationMinutes: s.durationMinutes,
+        vocabList: s.vocabList,
+        grammarTips: s.grammarTips,
+        culturalNotes: s.culturalNotes,
+        usefulPhrases: s.usefulPhrases,
+        quiz: s.quiz ?? [],
+      };
+
+      const conv = existingRows[0]
+        ? (await tx.update(conversationsTable).set(values).where(eq(conversationsTable.id, existingRows[0].id)).returning())[0]
+        : (await tx.insert(conversationsTable).values(values).returning())[0];
+
+      if (!conv) throw new Error(`Could not save conversation: ${s.scenario}`);
+
+      await tx.delete(conversationLinesTable).where(eq(conversationLinesTable.conversationId, conv.id));
+      if (s.lines.length) {
+        await tx.insert(conversationLinesTable).values(s.lines.map((line, orderIndex) => ({
+          conversationId: conv.id,
+          orderIndex,
+          speaker: line.speaker,
+          speakerName: line.speakerName,
+          speakerRole: line.speakerRole,
+          textSv: line.textSv,
+          textAr: line.textAr,
+          phonetic: line.phonetic || null,
+          noteAr: line.noteAr || null,
+        })));
+      }
+    });
     console.log(`✅ [${i + 1}/${scenarios.length}] ${s.emoji} ${s.titleAr} — ${s.lines.length} سطر`);
   }
 
-  console.log(`\n🎉 Seeded ${scenarios.length} conversations!`);
-  process.exit(0);
+  console.log(`🎉 Synchronized ${scenarios.length} conversations. Unrelated conversations and learner data were preserved.`);
 }
 
 seed().catch(e => { console.error(e); process.exit(1); });
