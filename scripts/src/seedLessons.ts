@@ -1,5 +1,5 @@
 import { db, lessonsTable, lessonSectionsTable } from "@workspace/db";
-import { sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 // ─── Real image URLs by topic ───────────────────────────────────────────────
 const IMG = {
@@ -1565,25 +1565,21 @@ const allLessons: LessonData[] = [
 ];
 
 async function seed() {
-  console.log("🌱 Seeding lessons database...");
-
-  const existing = await db.select().from(lessonsTable).limit(1);
-  if (existing.length > 0) {
-    console.log("⏭️  Lessons already seeded, skipping.");
-    process.exit(0);
-  }
-
-  // Clear existing data
-  await db.execute(sql`TRUNCATE lesson_sections, lessons RESTART IDENTITY CASCADE`);
-  console.log("🗑️  Cleared existing data");
+  console.log("🌱 Synchronizing lessons without deleting learner data...");
 
   let inserted = 0;
+  let updated = 0;
+
   for (const lesson of allLessons) {
     const { sections, ...lessonData } = lesson;
+    await db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select()
+        .from(lessonsTable)
+        .where(eq(lessonsTable.titleSv, lessonData.titleSv))
+        .limit(1);
 
-    const [row] = await db
-      .insert(lessonsTable)
-      .values({
+      const values = {
         title: lessonData.title,
         titleSv: lessonData.titleSv,
         description: lessonData.description,
@@ -1593,28 +1589,38 @@ async function seed() {
         skill: lessonData.skill,
         durationMinutes: lessonData.durationMinutes,
         isLocked: lessonData.isLocked,
-        completionPercentage: lessonData.completionPercentage,
         imageUrl: lessonData.imageUrl,
-      } as any)
-      .returning();
+      } as any;
 
-    for (const section of sections) {
-      await db.insert(lessonSectionsTable).values({
-        lessonId: row.id,
-        orderIndex: section.orderIndex,
-        sectionType: section.sectionType,
-        titleAr: section.titleAr,
-        content: section.content,
-      });
-    }
+      const row = existingRows[0]
+        ? (await tx.update(lessonsTable).set(values).where(eq(lessonsTable.id, existingRows[0].id)).returning())[0]
+        : (await tx.insert(lessonsTable).values(values).returning())[0];
 
-    inserted++;
-    console.log(`✅ [${inserted}/${allLessons.length}] ${lesson.level} ${lesson.skill}: ${lesson.title}`);
+      if (!row) throw new Error(`Could not save lesson: ${lessonData.titleSv}`);
+
+      // Replace only the authored sections for this lesson. The lesson row and
+      // learner progress remain intact; no global TRUNCATE or cascade is used.
+      await tx.delete(lessonSectionsTable).where(eq(lessonSectionsTable.lessonId, row.id));
+      if (sections.length) {
+        await tx.insert(lessonSectionsTable).values(sections.map((section) => ({
+          lessonId: row.id,
+          orderIndex: section.orderIndex,
+          sectionType: section.sectionType,
+          titleAr: section.titleAr,
+          content: section.content,
+        })));
+      }
+    });
+
+    const existing = await db.select({ id: lessonsTable.id }).from(lessonsTable)
+      .where(eq(lessonsTable.titleSv, lessonData.titleSv)).limit(1);
+    if (existing.length) updated++;
+    else inserted++;
   }
 
-  console.log(`\n🎉 Successfully seeded ${inserted} lessons with sections!`);
-  process.exit(0);
+  console.log(`🎉 Synchronized ${allLessons.length} lessons. No learner progress or unrelated lessons were deleted.`);
 }
+
 
 seed().catch((err) => {
   console.error("❌ Seed failed:", err);
