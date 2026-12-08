@@ -94,6 +94,7 @@ function ProtectedApp() {
           <Route path="/dictionary" component={DictionaryPage} />
           <Route path="/verbs" component={VerbsPage} />
           <Route path="/pronouns" component={PronounsPage} />
+          <Route path="/sentence-builder" component={SentenceBuilderPage} />
           <Route path="/conversations" component={ConversationsPage} />
           <Route path="/chat" component={ChatPage} />
           <Route path="/ai-teacher" component={AiTeacherHubPage} />
