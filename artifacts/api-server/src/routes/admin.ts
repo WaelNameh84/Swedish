@@ -48,7 +48,7 @@ router.get("/admin/overview", async (_req, res) => {
       db.select({ count: count() }).from(certificatesTable),
     ]);
 
-    res.json({
+    return res.json({
       users: Number(usersCount[0]?.count ?? 0),
       lessons: Number(lessonsCount[0]?.count ?? 0),
       words: Number(wordsCount[0]?.count ?? 0) + Number(dictCount[0]?.count ?? 0),
@@ -60,7 +60,7 @@ router.get("/admin/overview", async (_req, res) => {
       certificates: Number(certsCount[0]?.count ?? 0),
     });
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -68,9 +68,9 @@ router.get("/admin/overview", async (_req, res) => {
 router.get("/admin/users", async (_req, res) => {
   try {
     const users = await db.select().from(userProgressTable).orderBy(desc(userProgressTable.updatedAt)).limit(50);
-    res.json(users);
+    return res.json(users);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -78,9 +78,9 @@ router.get("/admin/users", async (_req, res) => {
 router.get("/admin/lessons", async (_req, res) => {
   try {
     const lessons = await db.select().from(lessonsTable).orderBy(lessonsTable.id).limit(100);
-    res.json(lessons);
+    return res.json(lessons);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -91,9 +91,9 @@ router.get("/admin/words", async (_req, res) => {
       db.select().from(wordsTable).orderBy(desc(wordsTable.createdAt)).limit(50),
       db.select().from(dictionaryTable).orderBy(desc(dictionaryTable.createdAt)).limit(50),
     ]);
-    res.json({ words, dictionary: dict });
+    return res.json({ words, dictionary: dict });
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -101,9 +101,9 @@ router.get("/admin/words", async (_req, res) => {
 router.get("/admin/conversations", async (_req, res) => {
   try {
     const convs = await db.select().from(conversationsTable).orderBy(conversationsTable.id).limit(50);
-    res.json(convs);
+    return res.json(convs);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -111,9 +111,9 @@ router.get("/admin/conversations", async (_req, res) => {
 router.get("/admin/exams", async (_req, res) => {
   try {
     const exams = await db.select().from(examAttemptsTable).orderBy(desc(examAttemptsTable.createdAt)).limit(50);
-    res.json(exams);
+    return res.json(exams);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -121,9 +121,9 @@ router.get("/admin/exams", async (_req, res) => {
 router.get("/admin/ai-history", async (_req, res) => {
   try {
     const history = await db.select().from(aiHistoryTable).orderBy(desc(aiHistoryTable.createdAt)).limit(50);
-    res.json(history);
+    return res.json(history);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -143,14 +143,14 @@ router.get("/admin/reports", async (_req, res) => {
       db.select().from(userProgressTable).limit(1),
     ]);
 
-    res.json({
+    return res.json({
       examsByType: examStats,
       pronunciationAvg: Number(pronStats[0]?.avgScore ?? 0),
       pronunciationTotal: Number(pronStats[0]?.total ?? 0),
       userProgress: progress[0] ?? null,
     });
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -158,9 +158,9 @@ router.get("/admin/reports", async (_req, res) => {
 router.get("/admin/languages", async (_req, res) => {
   try {
     const langs = await db.select().from(languagesTable).orderBy(languagesTable.name);
-    res.json(langs);
+    return res.json(langs);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -179,13 +179,13 @@ router.get("/admin/backup", async (_req, res) => {
       db.select().from(certificatesTable),
     ]);
 
-    res.json({
+    return res.json({
       exportedAt: new Date().toISOString(),
       version: "1.0",
       data: { users, lessons, words, dictionary: dict, verbs, conversations: convs, exams, pronunciationAttempts: pron, certificates: certs },
     });
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -193,9 +193,9 @@ router.get("/admin/backup", async (_req, res) => {
 router.get("/admin/notifications", async (_req, res) => {
   try {
     const notifs = await db.select().from(notificationsTable).orderBy(desc(notificationsTable.createdAt)).limit(50);
-    res.json(notifs);
+    return res.json(notifs);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
@@ -205,9 +205,9 @@ router.post("/admin/notifications", async (req, res) => {
     const { title, body, type = "info" } = req.body as { title: string; body: string; type?: string };
     if (!title || !body) return res.status(400).json({ error: "title and body required" });
     const [notif] = await db.insert(notificationsTable).values({ title, body, type }).returning();
-    res.json(notif);
+    return res.json(notif);
   } catch (err) {
-    res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: String(err) });
   }
 });
 
