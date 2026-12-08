@@ -24,15 +24,13 @@ const questions = [
 ];
 
 const subjects = [{sv:"Jag",ar:"أنا"},{sv:"Du",ar:"أنت"},{sv:"Han",ar:"هو"},{sv:"Hon",ar:"هي"},{sv:"Vi",ar:"نحن"},{sv:"De",ar:"هم"}];
-const verbs = [{sv:"lär mig",ar:"أتعلم"},{sv:"talar",ar:"أتحدث"},{sv:"arbetar",ar:"أعمل"},{sv:"bor",ar:"أسكن"},{sv:"läser",ar:"أقرأ"},{sv:"äter",ar:"آكل"}];
-const objects = [{sv:"svenska",ar:"السويدية"},{sv:"en bok",ar:"كتاباً"},{sv:"på ett kontor",ar:"في مكتب"},{sv:"i Sverige",ar:"في السويد"},{sv:"hemma",ar:"في المنزل"},{sv:"middag",ar:"العشاء"}];
+const actions = [{sv:"talar svenska",ar:"يتحدث السويدية"},{sv:"arbetar hemma",ar:"يعمل في المنزل"},{sv:"bor i Sverige",ar:"يسكن في السويد"},{sv:"läser en bok",ar:"يقرأ كتاباً"},{sv:"äter middag",ar:"يتناول العشاء"}];
 const times = [{sv:"",ar:"بدون وقت"},{sv:"idag",ar:"اليوم"},{sv:"varje dag",ar:"كل يوم"},{sv:"på morgonen",ar:"في الصباح"},{sv:"imorgon",ar:"غداً"}];
 
 export default function SentenceBuilderPage() {
   const [activeId, setActiveId] = useState("basic");
   const [subject, setSubject] = useState("Jag");
-  const [verb, setVerb] = useState("lär mig");
-  const [object, setObject] = useState("svenska");
+  const [action, setAction] = useState("talar svenska");
   const [time, setTime] = useState("");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
@@ -42,7 +40,7 @@ export default function SentenceBuilderPage() {
     try { return JSON.parse(localStorage.getItem("svenska_sentence_lessons") || "[]"); } catch { return []; }
   });
   const active = lessons.find((lesson) => lesson.id === activeId) ?? lessons[0];
-  const sentence = useMemo(() => [subject, verb, object, time].filter(Boolean).join(" "), [subject, verb, object, time]);
+  const sentence = useMemo(() => [subject, action, time].filter(Boolean).join(" "), [subject, action, time]);
   const currentQuestion = questions[questionIndex];
 
   function completeLesson(id: string) {
@@ -114,17 +112,16 @@ export default function SentenceBuilderPage() {
         <p className="mb-4 text-sm text-muted-foreground">اختر الكلمات، وستظهر جملتك السويدية مع معناها مباشرة.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-bold">من؟ <select value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-input bg-background px-3 font-normal">{subjects.map((item) => <option key={item.sv} value={item.sv}>{item.sv} — {item.ar}</option>)}</select></label>
-          <label className="text-sm font-bold">ماذا يفعل؟ <select value={verb} onChange={(e) => setVerb(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-input bg-background px-3 font-normal">{verbs.map((item) => <option key={item.sv} value={item.sv}>{item.sv} — {item.ar}</option>)}</select></label>
-          <label className="text-sm font-bold">ماذا / أين؟ <select value={object} onChange={(e) => setObject(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-input bg-background px-3 font-normal">{objects.map((item) => <option key={item.sv} value={item.sv}>{item.sv} — {item.ar}</option>)}</select></label>
+          <label className="text-sm font-bold sm:col-span-2">ماذا يفعل؟ <select value={action} onChange={(e) => setAction(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-input bg-background px-3 font-normal">{actions.map((item) => <option key={item.sv} value={item.sv}>{item.sv} — {item.ar}</option>)}</select></label>
           <label className="text-sm font-bold">متى؟ <select value={time} onChange={(e) => setTime(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-input bg-background px-3 font-normal">{times.map((item) => <option key={item.sv || "none"} value={item.sv}>{item.sv || "بدون وقت"}{item.sv ? " — " + item.ar : ""}</option>)}</select></label>
         </div>
         <div className="mt-4 rounded-2xl bg-primary/5 p-4">
           <div className="text-xs font-bold text-primary">جملتك الآن</div>
           <p dir="ltr" className="mt-2 text-xl font-extrabold">{sentence}.</p>
-          <p className="mt-1 text-sm text-muted-foreground">{[subjects.find(x=>x.sv===subject)?.ar, verbs.find(x=>x.sv===verb)?.ar, objects.find(x=>x.sv===object)?.ar, times.find(x=>x.sv===time)?.ar].filter(Boolean).filter(x=>x!=="بدون وقت").join(" ")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{[subjects.find(x=>x.sv===subject)?.ar, actions.find(x=>x.sv===action)?.ar, times.find(x=>x.sv===time)?.ar].filter(Boolean).filter(x=>x!=="بدون وقت").join(" ")}</p>
           <button onClick={() => speak(sentence, {lang:"sv-SE"})} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Volume2 className="h-4 w-4"/> استمع إلى جملتك</button>
         </div>
-        <button onClick={() => {setSubject("Jag");setVerb("lär mig");setObject("svenska");setTime("");}} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><RotateCcw className="h-4 w-4"/> إعادة الاختيارات</button>
+        <button onClick={() => {setSubject("Jag");setAction("talar svenska");setTime("");}} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><RotateCcw className="h-4 w-4"/> إعادة الاختيارات</button>
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
