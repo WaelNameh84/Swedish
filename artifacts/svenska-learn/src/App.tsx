@@ -316,6 +316,7 @@ function AdminGate({ Component }: { Component: ComponentType }) {
   }
 
   return (
+    <>
     <Show when="signed-in">
       {status === "checking" ? (
         <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground" dir="rtl">جارٍ التحقق من صلاحية المسؤول…</div>
@@ -339,6 +340,7 @@ function AdminGate({ Component }: { Component: ComponentType }) {
         <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
       </div>
     </Show>
+    </>
   );
 }
 
