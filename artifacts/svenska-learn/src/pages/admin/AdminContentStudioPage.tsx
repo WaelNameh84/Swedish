@@ -21,7 +21,7 @@ export default function AdminContentStudioPage() {
   const [level, setLevel] = useState("A1");
   const [topic, setTopic] = useState("");
   const [characters, setCharacters] = useState("إيما وأحمد — زميلان يتعلمان الحياة والعمل في السويد");
-  const [episodeContext, setEpisodeContext] = useState("الحلقة الأولى؛ تعارف وبداية قصة مستمرة");
+  const [episodeContext, setEpisodeContext] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [loading, setLoading] = useState(false);
   const [publishing, setPublishing] = useState<number | null>(null);
@@ -99,7 +99,7 @@ export default function AdminContentStudioPage() {
             <input value={characters} onChange={e => setCharacters(e.target.value)} className="mt-1 w-full rounded-xl border border-input bg-background p-3" />
           </label>
           <label className="block text-sm font-medium">سياق الحلقة السابقة
-            <textarea value={episodeContext} onChange={e => setEpisodeContext(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-input bg-background p-3" />
+            <textarea value={episodeContext} onChange={e => setEpisodeContext(e.target.value)} rows={2} placeholder="اتركه فارغاً ليكمل التطبيق تلقائياً من آخر حلقة منشورة لنفس الشخصيات." className="mt-1 w-full rounded-xl border border-input bg-background p-3" />
           </label>
           <button onClick={generate} disabled={loading} className="w-full rounded-xl bg-primary text-primary-foreground font-bold p-3 flex items-center justify-center gap-2 disabled:opacity-50">
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
