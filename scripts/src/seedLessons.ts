@@ -1567,9 +1567,6 @@ const allLessons: LessonData[] = [
 async function seed() {
   console.log("🌱 Synchronizing lessons without deleting learner data...");
 
-  let inserted = 0;
-  let updated = 0;
-
   for (const lesson of allLessons) {
     const { sections, ...lessonData } = lesson;
     await db.transaction(async (tx) => {
@@ -1612,10 +1609,6 @@ async function seed() {
       }
     });
 
-    const existing = await db.select({ id: lessonsTable.id }).from(lessonsTable)
-      .where(eq(lessonsTable.titleSv, lessonData.titleSv)).limit(1);
-    if (existing.length) updated++;
-    else inserted++;
   }
 
   console.log(`🎉 Synchronized ${allLessons.length} lessons. No learner progress or unrelated lessons were deleted.`);
