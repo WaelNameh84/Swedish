@@ -81,7 +81,7 @@ router.post("/challenges/:id/complete", async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
-      return res.status(400).json({ error: "Invalid challenge ID" });
+      return void res.status(400).json({ error: "Invalid challenge ID" });
     }
 
     const updated = await db
@@ -91,7 +91,7 @@ router.post("/challenges/:id/complete", async (req, res) => {
       .returning();
 
     if (updated.length === 0) {
-      return res.status(404).json({ error: "Challenge not found" });
+      return void res.status(404).json({ error: "Challenge not found" });
     }
 
     const row = updated[0];
