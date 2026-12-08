@@ -55,9 +55,32 @@ router.post("/content-studio/drafts", async (req, res) => {
     if (!input.success) return res.status(400).json({ error: "المستوى أو الموضوع غير صالح" });
 
     const { level, topic, characters, episodeContext } = input.data;
+    const recurringCharacters = characters ?? "شخصيتان متكررتان باسمين سويديين";
+    let continuityContext = episodeContext?.trim() ?? "";
+    if (!continuityContext) {
+      const publishedEpisodes = await db.select({
+        prompt: aiHistoryTable.prompt,
+        response: aiHistoryTable.response,
+      }).from(aiHistoryTable)
+        .where(eq(aiHistoryTable.toolName, "content_draft_published"))
+        .orderBy(desc(aiHistoryTable.createdAt)).limit(50);
+      const previousEpisode = publishedEpisodes.find((episode) => {
+        try {
+          const previousPrompt = JSON.parse(episode.prompt) as { characters?: string };
+          return previousPrompt.characters === recurringCharacters;
+        } catch {
+          return false;
+        }
+      });
+      const previousDraft = previousEpisode ? parseStored(previousEpisode) : null;
+      continuityContext = previousDraft
+        ? `حلقة جديدة متصلة مباشرة بالحلقة السابقة "${previousDraft.title}". ملخصها: ${previousDraft.summaryAr}. آخر ما حدث في الحوار: ${previousDraft.lines.slice(-3).map((line) => line.textSv).join(" ")}. حافظ على الشخصيات نفسها ولا تعِد المشهد من البداية.`
+        : "الحلقة الأولى في سلسلة جديدة؛ قدّم الشخصيات وموقفاً يومياً واضحاً.";
+    }
+
     const generated = await generateText(
       SYSTEM_PROMPT,
-      JSON.stringify({ level, topic, characters: characters ?? "شخصيتان متكررتان باسمين سويديين", episodeContext: episodeContext ?? "الحلقة الأولى" }),
+      JSON.stringify({ level, topic, characters: recurringCharacters, episodeContext: continuityContext }),
       { model: "gpt-5.4", json: true, maxOutputTokens: 4500 }
     );
     if (!generated) return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
@@ -91,7 +114,7 @@ router.post("/content-studio/drafts", async (req, res) => {
 
     const [saved] = await db.insert(aiHistoryTable).values({
       toolName: "content_draft_pending",
-      prompt: JSON.stringify({ level, topic, characters, episodeContext }),
+      prompt: JSON.stringify({ level, topic, characters: recurringCharacters, episodeContext: continuityContext }),
       response: JSON.stringify(draft),
       model: generated.provider,
       tokensUsed: "0",
