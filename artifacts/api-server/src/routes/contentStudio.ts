@@ -68,6 +68,9 @@ router.post("/content-studio/drafts", async (req, res) => {
     if (!checked.success) return res.status(422).json({ error: "المحتوى لا يطابق مخطط الدرس", issues: checked.error.issues.slice(0, 12) });
 
     const draft = checked.data;
+    if (draft.quiz.some((question) => question.correct >= question.options.length)) {
+      return res.status(422).json({ error: "إحدى إجابات الاختبار تشير إلى خيار غير موجود" });
+    }
     if (draft.level !== level) return res.status(422).json({ error: "المستوى داخل المحتوى لا يطابق المستوى المطلوب" });
     const conversationWords = new Set(draft.lines.flatMap((line) => line.textSv.toLocaleLowerCase("sv").match(/[\\p{L}]+/gu) ?? []));
     const missingWords = draft.vocabList.filter((item) => !conversationWords.has(item.sv.toLocaleLowerCase("sv")));
