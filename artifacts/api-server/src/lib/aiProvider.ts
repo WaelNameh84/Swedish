@@ -30,6 +30,7 @@ export async function generateText(
       const completion = await openai.chat.completions.create({
         model: opts.model ?? "gpt-5.4-mini",
         max_completion_tokens: opts.maxOutputTokens ?? 2048,
+        ...(opts.json ? { response_format: { type: "json_object" as const } } : {}),
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userText },
