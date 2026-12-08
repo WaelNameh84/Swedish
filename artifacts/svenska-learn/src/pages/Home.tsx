@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { speak } from "@/lib/speech";
 import { cn } from "@/lib/utils";
+import DailyLearningCard from "@/components/DailyLearningCard";
 
 /* ─── Types ─────────────────────────────────────────────────────── */
 type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -153,6 +154,11 @@ function Dashboard({ level, onChangeLevel }: { level: Level; onChangeLevel: () =
             <span className={cn("text-xs font-semibold", levelMeta.color)}>{levelMeta.desc}</span>
           </button>
         </motion.header>
+
+        {/* ── Daily rotating content ── */}
+        <motion.div variants={item}>
+          <DailyLearningCard />
+        </motion.div>
 
         {/* ── Two main feature cards ── */}
         <motion.section variants={item} className="grid grid-cols-2 gap-4">
