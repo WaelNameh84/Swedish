@@ -12,10 +12,10 @@ router.get("/dictionary/categories", async (req, res) => {
       .selectDistinct({ category: dictionaryTable.category })
       .from(dictionaryTable)
       .orderBy(asc(dictionaryTable.category));
-    res.json(rows.map((r) => r.category));
+    return res.json(rows.map((r) => r.category));
   } catch (err) {
     req.log.error({ err }, "Failed to get dictionary categories");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -28,10 +28,10 @@ router.get("/dictionary/random", async (req, res) => {
       .orderBy(sql`random()`)
       .limit(1);
     if (!rows[0]) return res.status(404).json({ error: "No words found" });
-    res.json(formatWord(rows[0]));
+    return res.json(formatWord(rows[0]));
   } catch (err) {
     req.log.error({ err }, "Failed to get random word");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -92,10 +92,10 @@ router.get("/dictionary/quiz", async (req, res) => {
       };
     });
 
-    res.json(questions);
+    return res.json(questions);
   } catch (err) {
     req.log.error({ err }, "Failed to get dictionary quiz");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -138,7 +138,7 @@ router.get("/dictionary/search", async (req, res) => {
     }
     const [{ count }] = await countQuery;
 
-    res.json({
+    return res.json({
       words: rows.map(formatWord),
       total: Number(count),
       offset,
@@ -146,7 +146,7 @@ router.get("/dictionary/search", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Failed to search dictionary");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -162,10 +162,10 @@ router.get("/dictionary/word/:id", async (req, res) => {
       .where(eq(dictionaryTable.id, id));
 
     if (!row) return res.status(404).json({ error: "Word not found" });
-    res.json(formatWord(row));
+    return res.json(formatWord(row));
   } catch (err) {
     req.log.error({ err }, "Failed to get word");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
