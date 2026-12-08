@@ -1,5 +1,4 @@
 import { db, dictionaryTable } from "@workspace/db";
-import { sql } from "drizzle-orm";
 
 // Real images per category
 const IMG = {
@@ -1622,17 +1621,199 @@ const words: Array<{
     antonyms: ["morgon"],
     conjugations: { "obestämd singular": "kväll", "bestämd singular": "kvällen", "obestämd plural": "kvällar", "bestämd plural": "kvällarna" },
   },
+
+  // ── VARDAG I SVERIGE (Everyday life in Sweden) ───────────────────
+  {
+    word: "vårdcentral", translation: "مركز الرعاية الصحية الأولية", phonetic: "/ˈvoːɖˌsɛnːtral/",
+    partOfSpeech: "substantiv", gender: "en", plural: "vårdcentraler",
+    level: "A2", category: "hälsa", imageUrl: IMG.health,
+    examples: [
+      { sv: "Jag har bokat en tid på vårdcentralen.", ar: "حجزت موعداً في مركز الرعاية الصحية." },
+      { sv: "Vårdcentralen ligger nära mitt hem.", ar: "مركز الرعاية الصحية قريب من منزلي." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "vårdcentral", "bestämd singular": "vårdcentralen", "obestämd plural": "vårdcentraler", "bestämd plural": "vårdcentralerna" },
+  },
+  {
+    word: "recept", translation: "وصفة طبية / وصفة طبخ", phonetic: "/rɛˈsɛpːt/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "recept",
+    level: "A2", category: "hälsa", imageUrl: IMG.health,
+    examples: [
+      { sv: "Läkaren skrev ut ett recept.", ar: "كتب الطبيب وصفة طبية." },
+      { sv: "Du kan hämta medicinen med receptet.", ar: "يمكنك استلام الدواء باستخدام الوصفة." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "recept", "bestämd singular": "receptet", "obestämd plural": "recept", "bestämd plural": "recepten" },
+  },
+  {
+    word: "läkemedel", translation: "دواء / مستحضر طبي", phonetic: "/ˈlɛːkəˌmeːdəl/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "läkemedel",
+    level: "B1", category: "hälsa", imageUrl: IMG.health,
+    examples: [
+      { sv: "Apoteket säljer olika läkemedel.", ar: "تبيع الصيدلية أدوية مختلفة." },
+      { sv: "Läs informationen innan du använder läkemedlet.", ar: "اقرأ المعلومات قبل استخدام الدواء." },
+    ],
+    synonyms: ["medicin"], antonyms: [],
+    conjugations: { "obestämd singular": "läkemedel", "bestämd singular": "läkemedlet", "obestämd plural": "läkemedel", "bestämd plural": "läkemedlen" },
+  },
+  {
+    word: "myndighet", translation: "جهة حكومية / سلطة رسمية", phonetic: "/ˈmʏndɪɡˌheːt/",
+    partOfSpeech: "substantiv", gender: "en", plural: "myndigheter",
+    level: "B1", category: "samhälle", imageUrl: IMG.city,
+    examples: [
+      { sv: "Du behöver kontakta rätt myndighet.", ar: "تحتاج إلى التواصل مع الجهة الحكومية المناسبة." },
+      { sv: "Myndigheten skickade ett brev.", ar: "أرسلت الجهة الرسمية رسالة." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "myndighet", "bestämd singular": "myndigheten", "obestämd plural": "myndigheter", "bestämd plural": "myndigheterna" },
+  },
+  {
+    word: "blankett", translation: "استمارة / نموذج", phonetic: "/blaŋˈkɛtː/",
+    partOfSpeech: "substantiv", gender: "en", plural: "blanketter",
+    level: "A2", category: "samhälle", imageUrl: IMG.work,
+    examples: [
+      { sv: "Fyll i blanketten med tydlig handstil.", ar: "املأ الاستمارة بخط واضح." },
+      { sv: "Du kan skicka blanketten digitalt.", ar: "يمكنك إرسال الاستمارة إلكترونياً." },
+    ],
+    synonyms: ["formulär"], antonyms: [],
+    conjugations: { "obestämd singular": "blankett", "bestämd singular": "blanketten", "obestämd plural": "blanketter", "bestämd plural": "blanketterna" },
+  },
+  {
+    word: "försäkring", translation: "تأمين", phonetic: "/fœˈʂɛːkrɪŋ/",
+    partOfSpeech: "substantiv", gender: "en", plural: "försäkringar",
+    level: "B1", category: "ekonomi", imageUrl: IMG.home,
+    examples: [
+      { sv: "Har du en hemförsäkring?", ar: "هل لديك تأمين للمنزل؟" },
+      { sv: "Försäkringen gäller även på resan.", ar: "يسري التأمين أيضاً أثناء الرحلة." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "försäkring", "bestämd singular": "försäkringen", "obestämd plural": "försäkringar", "bestämd plural": "försäkringarna" },
+  },
+  {
+    word: "hyreskontrakt", translation: "عقد إيجار", phonetic: "/ˈhyːrəsˌkɔnˌtrakt/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "hyreskontrakt",
+    level: "B1", category: "boende", imageUrl: IMG.home,
+    examples: [
+      { sv: "Läs hyreskontraktet innan du skriver under.", ar: "اقرأ عقد الإيجار قبل أن توقّع." },
+      { sv: "Jag har fått ett nytt hyreskontrakt.", ar: "حصلت على عقد إيجار جديد." },
+    ],
+    synonyms: ["hyresavtal"], antonyms: [],
+    conjugations: { "obestämd singular": "hyreskontrakt", "bestämd singular": "hyreskontraktet", "obestämd plural": "hyreskontrakt", "bestämd plural": "hyreskontrakten" },
+  },
+  {
+    word: "uppehållstillstånd", translation: "تصريح إقامة", phonetic: "/ˈɵpːəˌhɔlsˌtɪlˌstɔnd/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "uppehållstillstånd",
+    level: "B1", category: "samhälle", imageUrl: IMG.city,
+    examples: [
+      { sv: "Hon har ansökt om uppehållstillstånd.", ar: "قدّمت طلباً للحصول على تصريح إقامة." },
+      { sv: "Beslutet om uppehållstillstånd kom i dag.", ar: "صدر القرار بشأن تصريح الإقامة اليوم." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "uppehållstillstånd", "bestämd singular": "uppehållstillståndet", "obestämd plural": "uppehållstillstånd", "bestämd plural": "uppehållstillstånden" },
+  },
+  {
+    word: "förskola", translation: "روضة أطفال", phonetic: "/ˈfœːʂkuːla/",
+    partOfSpeech: "substantiv", gender: "en", plural: "förskolor",
+    level: "A2", category: "familj", imageUrl: IMG.school,
+    examples: [
+      { sv: "Vårt barn börjar på förskolan i augusti.", ar: "سيبدأ طفلنا في الروضة في أغسطس." },
+      { sv: "Förskolan öppnar klockan sju.", ar: "تفتح الروضة الساعة السابعة." },
+    ],
+    synonyms: ["daghem"], antonyms: [],
+    conjugations: { "obestämd singular": "förskola", "bestämd singular": "förskolan", "obestämd plural": "förskolor", "bestämd plural": "förskolorna" },
+  },
+  {
+    word: "hållplats", translation: "موقف حافلة / محطة توقف", phonetic: "/ˈhɔlːˌplats/",
+    partOfSpeech: "substantiv", gender: "en", plural: "hållplatser",
+    level: "A2", category: "transport", imageUrl: IMG.transport,
+    examples: [
+      { sv: "Bussen stannar vid nästa hållplats.", ar: "تتوقف الحافلة عند الموقف التالي." },
+      { sv: "Var ligger närmaste hållplats?", ar: "أين أقرب موقف؟" },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "hållplats", "bestämd singular": "hållplatsen", "obestämd plural": "hållplatser", "bestämd plural": "hållplatserna" },
+  },
+  {
+    word: "pendeltåg", translation: "قطار الضواحي", phonetic: "/ˈpɛnːdəlˌtoːɡ/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "pendeltåg",
+    level: "B1", category: "transport", imageUrl: IMG.transport,
+    examples: [
+      { sv: "Jag tar pendeltåget till jobbet.", ar: "أستقل قطار الضواحي إلى العمل." },
+      { sv: "Pendeltåget är försenat i dag.", ar: "قطار الضواحي متأخر اليوم." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "pendeltåg", "bestämd singular": "pendeltåget", "obestämd plural": "pendeltåg", "bestämd plural": "pendeltågen" },
+  },
+  {
+    word: "försenad", translation: "متأخر (عن الموعد)", phonetic: "/fœˈʂeːnad/",
+    partOfSpeech: "adjektiv", gender: null, plural: null,
+    level: "A2", category: "transport", imageUrl: IMG.transport,
+    examples: [
+      { sv: "Tåget är försenat med tio minuter.", ar: "القطار متأخر عشر دقائق." },
+      { sv: "Jag blev försenad på grund av trafiken.", ar: "تأخرت بسبب حركة المرور." },
+    ],
+    synonyms: ["sen"], antonyms: ["punktlig"],
+    conjugations: { "en-form": "försenad", "ett-form": "försenat", "plural": "försenade", "bestämd form": "försenade" },
+  },
+  {
+    word: "ansökan", translation: "طلب رسمي / طلب تقديم", phonetic: "/ˈanˌsøːkan/",
+    partOfSpeech: "substantiv", gender: "en", plural: "ansökningar",
+    level: "B1", category: "arbete", imageUrl: IMG.work,
+    examples: [
+      { sv: "Jag skickade in min ansökan i går.", ar: "أرسلت طلبي أمس." },
+      { sv: "Din ansökan behandlas just nu.", ar: "تتم معالجة طلبك الآن." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "ansökan", "bestämd singular": "ansökan", "obestämd plural": "ansökningar", "bestämd plural": "ansökningarna" },
+  },
+  {
+    word: "lön", translation: "راتب / أجر", phonetic: "/løːn/",
+    partOfSpeech: "substantiv", gender: "en", plural: "löner",
+    level: "A2", category: "arbete", imageUrl: IMG.work,
+    examples: [
+      { sv: "När får du din lön?", ar: "متى تتلقى راتبك؟" },
+      { sv: "Lönen betalas ut den tjugofemte.", ar: "يُصرف الراتب في اليوم الخامس والعشرين." },
+    ],
+    synonyms: ["ersättning"], antonyms: [],
+    conjugations: { "obestämd singular": "lön", "bestämd singular": "lönen", "obestämd plural": "löner", "bestämd plural": "lönerna" },
+  },
+  {
+    word: "kollektivavtal", translation: "اتفاقية عمل جماعية", phonetic: "/kɔlɛkˈtiːvˌaːvˌtal/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "kollektivavtal",
+    level: "C1", category: "arbete", imageUrl: IMG.work,
+    examples: [
+      { sv: "Kollektivavtalet reglerar bland annat löner och arbetstid.", ar: "تنظم اتفاقية العمل الجماعية، من بين أمور أخرى، الرواتب وساعات العمل." },
+      { sv: "Många arbetsplatser omfattas av kollektivavtal.", ar: "تخضع أماكن عمل كثيرة لاتفاقيات عمل جماعية." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "kollektivavtal", "bestämd singular": "kollektivavtalet", "obestämd plural": "kollektivavtal", "bestämd plural": "kollektivavtalen" },
+  },
+  {
+    word: "hållbar", translation: "مستدام / قابل للاستمرار", phonetic: "/ˈhɔlːbar/",
+    partOfSpeech: "adjektiv", gender: null, plural: null,
+    level: "B2", category: "samhälle", imageUrl: IMG.nature,
+    examples: [
+      { sv: "Vi behöver hitta en hållbar lösning.", ar: "نحتاج إلى إيجاد حل مستدام." },
+      { sv: "Hållbar utveckling kräver långsiktigt arbete.", ar: "يتطلب التطور المستدام عملاً طويل الأمد." },
+    ],
+    synonyms: ["långsiktig"], antonyms: ["ohållbar"],
+    conjugations: { "en-form": "hållbar", "ett-form": "hållbart", "plural": "hållbara", "bestämd form": "hållbara" },
+  },
+  {
+    word: "bemötande", translation: "طريقة التعامل مع الآخرين", phonetic: "/bəˈmøːtandə/",
+    partOfSpeech: "substantiv", gender: "ett", plural: "bemötanden",
+    level: "C1", category: "samhälle", imageUrl: IMG.work,
+    examples: [
+      { sv: "Ett respektfullt bemötande är viktigt i vården.", ar: "التعامل باحترام مهم في الرعاية الصحية." },
+      { sv: "Kunderna uppskattade personalens professionella bemötande.", ar: "قدّر العملاء تعامل الموظفين المهني." },
+    ],
+    synonyms: [], antonyms: [],
+    conjugations: { "obestämd singular": "bemötande", "bestämd singular": "bemötandet", "obestämd plural": "bemötanden", "bestämd plural": "bemötandena" },
+  },
 ];
 
 async function seed() {
   console.log("🌱 Seeding dictionary...");
-  const existing = await db.select().from(dictionaryTable).limit(1);
-  if (existing.length > 0) {
-    console.log("⏭️  Dictionary already seeded, skipping.");
-    process.exit(0);
-  }
-  await db.delete(dictionaryTable);
-  console.log("🗑️  Cleared existing dictionary data");
 
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
@@ -1651,11 +1832,19 @@ async function seed() {
       synonyms: w.synonyms,
       antonyms: w.antonyms,
       conjugations: w.conjugations ?? null,
+    }).onConflictDoUpdate({
+      target: dictionaryTable.word,
+      set: {
+        translation: w.translation, phonetic: w.phonetic, partOfSpeech: w.partOfSpeech,
+        gender: w.gender ?? null, plural: w.plural ?? null, level: w.level,
+        category: w.category, imageUrl: w.imageUrl ?? null, examples: w.examples,
+        synonyms: w.synonyms, antonyms: w.antonyms, conjugations: w.conjugations ?? null,
+      },
     });
     console.log(`✅ [${i + 1}/${words.length}] ${w.word} — ${w.translation}`);
   }
 
-  console.log(`\n🎉 Seeded ${words.length} dictionary words!`);
+  console.log(`\n🎉 Upserted ${words.length} dictionary entries!`);
   process.exit(0);
 }
 
