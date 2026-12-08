@@ -33,14 +33,6 @@ services:
         value: /
       - key: SESSION_SECRET
         generateValue: true
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: CLERK_SECRET_KEY
-        sync: false
-      - key: CLERK_PUBLISHABLE_KEY
-        sync: false
-      - key: VITE_CLERK_PUBLISHABLE_KEY
-        sync: false
 
 databases:
   - name: swedish-learning-db
