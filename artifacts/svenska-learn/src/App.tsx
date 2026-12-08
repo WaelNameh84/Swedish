@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -277,7 +277,7 @@ function ProtectedApp() {
 // session check), but that password now just *claims* admin rights for the
 // signer's own normal account — so we require a real sign-in before letting
 // anyone reach that password prompt at all.
-function AdminGate({ Component }: { Component: () => JSX.Element }) {
+function AdminGate({ Component }: { Component: ComponentType }) {
   return (
     <>
       <Show when="signed-in">
