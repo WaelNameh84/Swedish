@@ -50,7 +50,7 @@ router.get("/learning/daily", async (req, res) => {
       totalWords
         ? db.select().from(dictionaryTable)
             .orderBy(asc(dictionaryTable.id))
-            .limit(totalWords <= DAILY_WORDS ? DAILY_WORDS : DAILY_WORDS)
+            .limit(DAILY_WORDS)
             .offset(totalWords <= DAILY_WORDS ? 0 : (dayIndex * DAILY_WORDS) % totalWords)
         : Promise.resolve([]),
       totalVerbs
