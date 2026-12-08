@@ -81,7 +81,7 @@ router.post("/content-studio/drafts", async (req, res) => {
       return res.status(422).json({ error: "أسماء الشخصيات في الحوار لا تطابق قائمة الشخصيات" });
     }
     const dialogueText = draft.lines.map((line) => line.textSv.toLocaleLowerCase("sv")).join(" ");
-    const conversationWords = new Set(dialogueText.match(/[\\p{L}]+/gu) ?? []);
+    const conversationWords = new Set(dialogueText.match(/[\p{L}]+/gu) ?? []);
     const missingWords = draft.vocabList.filter((item) => !conversationWords.has(item.sv.toLocaleLowerCase("sv")));
     if (missingWords.length) return res.status(422).json({ error: "بعض المفردات لا تظهر في الحوار", missingWords: missingWords.map((item) => item.sv) });
     const detachedGrammar = draft.grammarTips.filter((tip) => !dialogueText.includes(tip.example.toLocaleLowerCase("sv")));
