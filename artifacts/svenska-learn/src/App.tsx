@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState, type ComponentType, type FormEvent } from 'react';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { shadcn } from '@clerk/themes';
+import { useEffect, useState, type ComponentType, type FormEvent } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
@@ -75,140 +72,23 @@ import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
 import AdminContentStudioPage from '@/pages/admin/AdminContentStudioPage';
 import AppSidebar from '@/components/AppSidebar';
 import VoiceTranslator from '@/components/VoiceTranslator';
-import BiometricLoginButton from '@/components/BiometricLoginButton';
 import { AudioSettingsProvider } from '@/lib/audioSettings';
-import { Route, Switch, Redirect, useLocation, Router as WouterRouter } from 'wouter';
+import { Route, Switch, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient();
 
-// REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
-// same build serves multiple Clerk custom domains.
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
-
-// REQUIRED — copy verbatim. Empty in dev, auto-set in prod.
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
-
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-function stripBase(path: string): string {
-  return basePath && path.startsWith(basePath)
-    ? path.slice(basePath.length) || '/'
-    : path;
-}
-
-if (!clerkPubKey) {
-  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
-}
-
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: 'clerk',
-  options: {
-    logoPlacement: 'inside' as const,
-    logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
-  },
-  variables: {
-    colorPrimary: 'hsl(214 89% 40%)',
-    colorForeground: 'hsl(220 20% 20%)',
-    colorMutedForeground: 'hsl(220 15% 45%)',
-    colorDanger: 'hsl(0 84% 60%)',
-    colorBackground: 'hsl(0 0% 100%)',
-    colorInput: 'hsl(210 20% 96%)',
-    colorInputForeground: 'hsl(220 20% 20%)',
-    colorNeutral: 'hsl(220 15% 90%)',
-    fontFamily: "'Inter', sans-serif",
-    borderRadius: '1rem',
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden shadow-xl',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[hsl(220,20%,20%)] font-bold',
-    headerSubtitle: 'text-[hsl(220,15%,45%)]',
-    socialButtonsBlockButtonText: 'text-[hsl(220,20%,20%)] font-semibold',
-    formFieldLabel: 'text-[hsl(220,20%,20%)] font-semibold',
-    footerActionLink: 'text-[hsl(214,89%,40%)] font-bold',
-    footerActionText: 'text-[hsl(220,15%,45%)]',
-    dividerText: 'text-[hsl(220,15%,45%)]',
-    identityPreviewEditButton: 'text-[hsl(214,89%,40%)]',
-    formFieldSuccessText: 'text-emerald-600',
-    alertText: 'text-[hsl(0,84%,45%)]',
-    logoBox: 'flex justify-center py-2',
-    logoImage: 'h-12 w-12 rounded-2xl',
-    socialButtonsBlockButton: 'border border-[hsl(220,15%,90%)] hover:bg-[hsl(210,20%,96%)]',
-    formButtonPrimary: 'bg-[hsl(214,89%,40%)] hover:bg-[hsl(214,89%,34%)] text-white font-bold',
-    formFieldInput: 'border border-[hsl(220,15%,90%)] focus:border-[hsl(214,89%,40%)]',
-    footerAction: 'text-center',
-    dividerLine: 'bg-[hsl(220,15%,90%)]',
-    alert: 'bg-red-50 border border-red-200',
-    otpCodeFieldInput: 'border border-[hsl(220,15%,90%)]',
-    formFieldRow: '',
-    main: '',
-  },
-};
-
-function SignInPage() {
-  return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-10" dir="rtl">
-      <BiometricLoginButton />
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
-    </div>
-  );
-}
-
-function SignUpPage() {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-10" dir="rtl">
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
-    </div>
-  );
-}
-
-function HomeGate() {
-  return (
-    <>
-      <Show when="signed-in">
-        <Home />
-      </Show>
-      <Show when="signed-out">
-        <WelcomePage />
-      </Show>
-    </>
-  );
-}
-
-function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
-  const qc = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
-        qc.clear();
-      }
-      prevUserIdRef.current = userId;
-    });
-    return unsubscribe;
-  }, [addListener, qc]);
-
-  return null;
-}
+function SignInPage() { return <WelcomePage />; }
+function SignUpPage() { return <WelcomePage />; }
+function HomeGate() { return <Home />; }
 
 // Every learning feature is private per account. Signed-out visitors who
 // land on any of these paths (e.g. a bookmarked link) are sent to "/",
 // which is the public welcome/sign-in entry point.
 function ProtectedApp() {
   return (
-    <>
-      <Show when="signed-in">
-        <Switch>
+    <Switch>
           <Route path="/lessons" component={LessonsPage} />
           <Route path="/lessons/:id" component={LessonDetailPage} />
           <Route path="/dictionary" component={DictionaryPage} />
@@ -265,11 +145,6 @@ function ProtectedApp() {
           <Route path="/stats" component={Home} />
           <Route component={NotFound} />
         </Switch>
-      </Show>
-      <Show when="signed-out">
-        <Redirect to="/" />
-      </Show>
-    </>
   );
 }
 
@@ -299,8 +174,7 @@ function AdminGate({ Component }: { Component: ComponentType }) {
     setError("");
     try {
       const response = await fetch(apiBase + "/admin/auth/login", {
-        method: "POST",
-        credentials: "include",
+        method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
@@ -310,37 +184,23 @@ function AdminGate({ Component }: { Component: ComponentType }) {
       setStatus("authorized");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "تعذر الاتصال بالخادم");
-    } finally {
-      setSubmitting(false);
-    }
+    } finally { setSubmitting(false); }
   }
 
+  if (status === "checking") return <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground" dir="rtl">جارٍ التحقق…</div>;
+  if (status === "authorized") return <Component />;
   return (
-    <>
-    <Show when="signed-in">
-      {status === "checking" ? (
-        <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground" dir="rtl">جارٍ التحقق من صلاحية المسؤول…</div>
-      ) : status === "password" ? (
-        <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4" dir="rtl">
-          <form onSubmit={claimAdmin} className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 space-y-4">
-            <div className="text-center space-y-2">
-              <h1 className="text-xl font-bold">دخول المسؤول</h1>
-              <p className="text-sm text-muted-foreground">أدخل كلمة مرور المسؤول مرة واحدة لربط صلاحية الإدارة بحسابك.</p>
-            </div>
-            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="كلمة مرور المسؤول" className="w-full rounded-xl border border-input bg-background p-3 text-center" dir="ltr" />
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <button type="submit" disabled={!password || submitting} className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground disabled:opacity-50">{submitting ? "جارٍ التحقق…" : "دخول لوحة الإدارة"}</button>
-          </form>
+    <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4" dir="rtl">
+      <form onSubmit={claimAdmin} className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 space-y-4">
+        <div className="text-center space-y-2">
+          <h1 className="text-xl font-bold">دخول المسؤول</h1>
+          <p className="text-sm text-muted-foreground">هذه الصفحة اختيارية ومحمية بكلمة مرور الإدارة.</p>
         </div>
-      ) : <Component />}
-    </Show>
-    <Show when="signed-out">
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background px-4 text-center" dir="rtl">
-        <p className="text-lg font-medium">سجّل الدخول بحسابك أولاً للوصول إلى لوحة الإدارة</p>
-        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
-      </div>
-    </Show>
-    </>
+        <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="كلمة مرور المسؤول" className="w-full rounded-xl border border-input bg-background p-3 text-center" dir="ltr" />
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <button type="submit" disabled={!password || submitting} className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground disabled:opacity-50">{submitting ? "جارٍ التحقق…" : "دخول لوحة الإدارة"}</button>
+      </form>
+    </div>
   );
 }
 
@@ -371,48 +231,17 @@ function AppRoutes() {
 }
 
 function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
-
   return (
-    <ClerkProvider
-      publishableKey={clerkPubKey}
-      proxyUrl={clerkProxyUrl}
-      appearance={clerkAppearance}
-      signInUrl={`${basePath}/sign-in`}
-      signUpUrl={`${basePath}/sign-up`}
-      localization={{
-        signIn: {
-          start: {
-            title: 'مرحباً بعودتك',
-            subtitle: 'سجّل الدخول لمتابعة تعلّم السويدية',
-          },
-        },
-        signUp: {
-          start: {
-            title: 'إنشاء حساب جديد',
-            subtitle: 'ابدأ رحلتك في تعلّم السويدية',
-          },
-        },
-      }}
-      routerPush={(to) => setLocation(stripBase(to))}
-      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
-    >
-      <QueryClientProvider client={queryClient}>
-        <ClerkQueryClientCacheInvalidator />
-        <AudioSettingsProvider>
-          <TooltipProvider>
-            <div>
-              <AppRoutes />
-            </div>
-            <Show when="signed-in">
-              <AppSidebar />
-              <VoiceTranslator />
-            </Show>
-            <Toaster />
-          </TooltipProvider>
-        </AudioSettingsProvider>
-      </QueryClientProvider>
-    </ClerkProvider>
+    <QueryClientProvider client={queryClient}>
+      <AudioSettingsProvider>
+        <TooltipProvider>
+          <div><AppRoutes /></div>
+          <AppSidebar />
+          <VoiceTranslator />
+          <Toaster />
+        </TooltipProvider>
+      </AudioSettingsProvider>
+    </QueryClientProvider>
   );
 }
 
