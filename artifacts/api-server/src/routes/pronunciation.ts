@@ -22,15 +22,15 @@ router.post("/pronunciation/evaluate", upload.single("audio"), async (req, res) 
     const file = req.file;
 
     if (!file) {
-      return res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
+      return void res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
     }
     if (!targetText?.trim()) {
-      return res.status(400).json({ error: "الرجاء تحديد الكلمة أو الجملة المطلوب نطقها" });
+      return void res.status(400).json({ error: "الرجاء تحديد الكلمة أو الجملة المطلوب نطقها" });
     }
 
     const stt = await transcribeAudio(file.buffer, file.mimetype || "audio/webm", "sv");
     if (!stt) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
     const heard = stt.text;
 
@@ -40,7 +40,7 @@ router.post("/pronunciation/evaluate", upload.single("audio"), async (req, res) 
       { model: MODEL, json: true, maxOutputTokens: 500 }
     );
     if (!result) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     const parsed = JSON.parse(result.text || "{}");
@@ -62,15 +62,15 @@ router.post("/pronunciation/errors", upload.single("audio"), async (req, res) =>
     const file = req.file;
 
     if (!file) {
-      return res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
+      return void res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
     }
     if (!targetText?.trim()) {
-      return res.status(400).json({ error: "الرجاء تحديد الكلمة أو الجملة المطلوب نطقها" });
+      return void res.status(400).json({ error: "الرجاء تحديد الكلمة أو الجملة المطلوب نطقها" });
     }
 
     const stt = await transcribeAudio(file.buffer, file.mimetype || "audio/webm", "sv");
     if (!stt) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
     const heard = stt.text;
 
@@ -80,7 +80,7 @@ router.post("/pronunciation/errors", upload.single("audio"), async (req, res) =>
       { model: MODEL, json: true, maxOutputTokens: 600 }
     );
     if (!result) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     const parsed = JSON.parse(result.text || "{}");
@@ -104,7 +104,7 @@ router.post("/pronunciation/attempts", requireAuth, async (req, res) => {
       feedback?: string;
     };
     if (!targetText?.trim() || typeof score !== "number" || score < 0 || score > 100) {
-      return res.status(400).json({ error: "بيانات المحاولة غير صالحة" });
+      return void res.status(400).json({ error: "بيانات المحاولة غير صالحة" });
     }
     const [row] = await db
       .insert(pronunciationAttemptsTable)
