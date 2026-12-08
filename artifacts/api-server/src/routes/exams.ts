@@ -51,7 +51,7 @@ router.get("/exams/questions", async (req, res) => {
     }
 
     if (rows.length === 0) {
-      return res.json({ examType: type, level: level ?? null, questions: [], total: 0 });
+      return void res.json({ examType: type, level: level ?? null, questions: [], total: 0 });
     }
 
     // Pool of translations/words for distractors
@@ -113,7 +113,7 @@ router.post("/exams/attempts", requireAuth, async (req, res) => {
   try {
     const { examType, level, score, total, durationSeconds, details } = req.body ?? {};
     if (!examType || typeof score !== "number" || typeof total !== "number" || total <= 0) {
-      return res.status(400).json({ error: "بيانات المحاولة غير صالحة" });
+      return void res.status(400).json({ error: "بيانات المحاولة غير صالحة" });
     }
     const percentage = Math.round((score / total) * 100);
     const passed = percentage >= PASS_THRESHOLD;
