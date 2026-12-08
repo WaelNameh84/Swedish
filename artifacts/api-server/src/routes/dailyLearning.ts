@@ -62,12 +62,12 @@ router.get("/learning/daily", async (req, res) => {
     ]);
 
     const [firstWords, firstVerbs] = await Promise.all([
-      totalWords && wordRows.length < DAILY_WORDS
+      totalWords > DAILY_WORDS && wordRows.length < DAILY_WORDS
         ? db.select().from(dictionaryTable)
             .orderBy(asc(dictionaryTable.id))
             .limit(DAILY_WORDS - wordRows.length)
         : Promise.resolve([]),
-      totalVerbs && verbRows.length < DAILY_VERBS
+      totalVerbs > DAILY_VERBS && verbRows.length < DAILY_VERBS
         ? db.select().from(verbsTable)
             .orderBy(asc(verbsTable.id))
             .limit(DAILY_VERBS - verbRows.length)
