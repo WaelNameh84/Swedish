@@ -19,7 +19,7 @@ export default function DailyLearningCard() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/learning/daily")
+    fetch("/api/learning/daily", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("Daily learning feed unavailable");
         return response.json() as Promise<DailyMix>;
