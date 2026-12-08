@@ -57,7 +57,7 @@ router.patch("/admin/keys", async (req, res) => {
       if (field in req.body) updates[field] = req.body[field];
     }
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ error: "لا توجد مفاتيح لتحديثها" });
+      return void res.status(400).json({ error: "لا توجد مفاتيح لتحديثها" });
     }
 
     const [updated] = await db
@@ -77,7 +77,7 @@ router.post("/admin/keys/verify", async (req, res) => {
   const { provider, apiKey } = req.body as { provider?: KeyField; apiKey?: string };
 
   if (!apiKey?.trim()) {
-    return res.status(400).json({ ok: false, message: "المفتاح فارغ" });
+    return void res.status(400).json({ ok: false, message: "المفتاح فارغ" });
   }
 
   try {
@@ -85,7 +85,7 @@ router.post("/admin/keys/verify", async (req, res) => {
       case "openaiApiKey": {
         const client = new OpenAI({ apiKey });
         await client.models.list();
-        return res.json({ ok: true, message: "المفتاح صالح ويعمل مع OpenAI" });
+        return void res.json({ ok: true, message: "المفتاح صالح ويعمل مع OpenAI" });
       }
       case "geminiApiKey": {
         const r = await fetch(
@@ -93,27 +93,27 @@ router.post("/admin/keys/verify", async (req, res) => {
         );
         if (!r.ok) {
           const body = await r.text().catch(() => "");
-          return res.json({ ok: false, message: `رفض Gemini المفتاح (HTTP ${r.status})`, detail: body.slice(0, 200) });
+          return void res.json({ ok: false, message: `رفض Gemini المفتاح (HTTP ${r.status})`, detail: body.slice(0, 200) });
         }
-        return res.json({ ok: true, message: "المفتاح صالح ويعمل مع Gemini" });
+        return void res.json({ ok: true, message: "المفتاح صالح ويعمل مع Gemini" });
       }
       case "imageGenApiKey":
       case "translationApiKey":
         // These fields aren't wired to a specific provider call in this app yet,
         // so we can't run a real live check — say so honestly instead of a fake pass.
-        return res.json({
+        return void res.json({
           ok: null,
           message: "لا يوجد تحقق تلقائي متاح لهذا النوع من المفتاح حالياً؛ سيتم حفظه كما هو دون فحص.",
         });
       default:
-        return res.status(400).json({ ok: false, message: "نوع مفتاح غير معروف" });
+        return void res.status(400).json({ ok: false, message: "نوع مفتاح غير معروف" });
     }
   } catch (err: any) {
     const status = err?.status || err?.response?.status;
     const message = status
       ? `رفض المزود المفتاح (HTTP ${status})`
       : "تعذر الاتصال بمزود الخدمة للتحقق من المفتاح";
-    return res.json({ ok: false, message });
+    return void res.json({ ok: false, message });
   }
 });
 
