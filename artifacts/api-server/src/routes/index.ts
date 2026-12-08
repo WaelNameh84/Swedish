@@ -22,6 +22,7 @@ import adminAuthRouter from "./adminAuth";
 import adminKeysRouter from "./adminKeys";
 import userSettingsRouter from "./userSettings";
 import webauthnRouter from "./webauthn";
+import dailyLearningRouter from "./dailyLearning";
 
 const router: IRouter = Router();
 
@@ -48,5 +49,6 @@ router.use(adminAuthRouter);
 router.use(adminKeysRouter);
 router.use(userSettingsRouter);
 router.use(webauthnRouter);
+router.use(dailyLearningRouter);
 
 export default router;
