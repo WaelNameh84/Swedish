@@ -110,7 +110,7 @@ router.get("/admin/conversations", async (_req, res) => {
 // GET /admin/exams — exam attempts
 router.get("/admin/exams", async (_req, res) => {
   try {
-    const exams = await db.select().from(examAttemptsTable).orderBy(desc(examAttemptsTable.completedAt)).limit(50);
+    const exams = await db.select().from(examAttemptsTable).orderBy(desc(examAttemptsTable.createdAt)).limit(50);
     res.json(exams);
   } catch (err) {
     res.status(500).json({ error: String(err) });
