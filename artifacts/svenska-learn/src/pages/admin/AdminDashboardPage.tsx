@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Users2, BookOpen, BookMarked, MessageCircle, ClipboardCheck, Bot, BarChart2, HardDrive, Settings, Globe, Bell, Award, Home } from "lucide-react";
+import { Users2, BookOpen, BookMarked, MessageCircle, ClipboardCheck, Bot, BarChart2, HardDrive, Settings, Globe, Bell, Award, Home, Sparkles } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -18,6 +18,7 @@ export default function AdminDashboardPage() {
     { title: "المحادثات", value: data?.conversations ?? "-", icon: MessageCircle, link: "/admin/conversations", color: "text-purple-500" },
     { title: "الاختبارات", value: data?.exams ?? "-", icon: ClipboardCheck, link: "/admin/exams", color: "text-rose-500" },
     { title: "سجل الذكاء الاصطناعي", value: data?.aiHistory ?? "-", icon: Bot, link: "/admin/ai", color: "text-cyan-500" },
+    { title: "استوديو المحتوى المتجدد", value: "إنشاء ومراجعة", icon: Sparkles, link: "/admin/content-studio", color: "text-fuchsia-500" },
     { title: "الإحصائيات", value: "عرض", icon: BarChart2, link: "/statistics", color: "text-indigo-500" },
     { title: "التقارير", value: "عرض", icon: BarChart2, link: "/admin/reports", color: "text-blue-600" },
     { title: "الإشعارات", value: data?.notifications ?? "-", icon: Bell, link: "/admin/settings", color: "text-yellow-500" },

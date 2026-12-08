@@ -121,7 +121,7 @@ router.get("/chat/:sessionId/messages", async (req, res) => {
       .where(and(eq(chatMessagesTable.sessionId, sessionId), eq(chatMessagesTable.userId, req.userId!)))
       .orderBy(asc(chatMessagesTable.createdAt));
 
-    res.json(
+    return res.json(
       messages.map((m) => ({
         id: m.id,
         sessionId: m.sessionId,
@@ -132,7 +132,7 @@ router.get("/chat/:sessionId/messages", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Failed to get chat messages");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -170,7 +170,7 @@ router.post("/chat/:sessionId/messages", async (req, res) => {
       .values({ userId: req.userId!, sessionId, role: "assistant", content: replyContent })
       .returning();
 
-    res.status(201).json({
+    return res.status(201).json({
       id: reply.id,
       sessionId: reply.sessionId,
       role: reply.role,
@@ -179,7 +179,7 @@ router.post("/chat/:sessionId/messages", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Failed to send chat message");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 

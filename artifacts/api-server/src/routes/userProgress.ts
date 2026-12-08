@@ -112,7 +112,7 @@ router.patch("/user/profile", requireAuth, async (req, res) => {
     if (typeof avatarColor === "string" && avatarColor.trim()) update.avatarColor = avatarColor.trim();
 
     if (Object.keys(update).length === 0) {
-      return res.status(400).json({ error: "لا يوجد تغييرات لحفظها" });
+      return void res.status(400).json({ error: "لا يوجد تغييرات لحفظها" });
     }
 
     const [updated] = await db

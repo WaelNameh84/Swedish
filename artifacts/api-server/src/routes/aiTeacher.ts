@@ -33,15 +33,15 @@ router.post("/ai-teacher/generate", async (req, res) => {
     const { tool, input } = (req.body ?? {}) as { tool?: ToolKey; input?: string };
 
     if (!tool || !(tool in TOOL_PROMPTS)) {
-      return res.status(400).json({ error: "أداة غير معروفة" });
+      return void res.status(400).json({ error: "أداة غير معروفة" });
     }
     if (!input?.trim()) {
-      return res.status(400).json({ error: "الرجاء إدخال طلبك" });
+      return void res.status(400).json({ error: "الرجاء إدخال طلبك" });
     }
 
     const result = await generateText(TOOL_PROMPTS[tool], input.trim(), { model: MODEL, maxOutputTokens: 2048 });
     if (!result) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     res.json({ output: result.text });
@@ -55,7 +55,7 @@ router.post("/ai-teacher/translate", async (req, res) => {
   try {
     const { text } = (req.body ?? {}) as { text?: string };
     if (!text?.trim()) {
-      return res.status(400).json({ error: "الرجاء إدخال نص" });
+      return void res.status(400).json({ error: "الرجاء إدخال نص" });
     }
 
     const result = await generateText(
@@ -64,7 +64,7 @@ router.post("/ai-teacher/translate", async (req, res) => {
       { model: MINI_MODEL, json: true, maxOutputTokens: 500 }
     );
     if (!result) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     const parsed = JSON.parse(result.text || "{}");
@@ -79,12 +79,12 @@ router.post("/ai-teacher/speak", async (req, res) => {
   try {
     const { text, lang } = (req.body ?? {}) as { text?: string; lang?: string };
     if (!text?.trim()) {
-      return res.status(400).json({ error: "الرجاء إدخال نص" });
+      return void res.status(400).json({ error: "الرجاء إدخال نص" });
     }
 
     const openai = await getOpenAI();
     if (!openai) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     const speech = await openai.audio.speech.create({
@@ -109,15 +109,15 @@ router.post("/ai-teacher/pronunciation", upload.single("audio"), async (req, res
     const file = req.file;
 
     if (!file) {
-      return res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
+      return void res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
     }
     if (!targetText?.trim()) {
-      return res.status(400).json({ error: "الرجاء تحديد الجملة المطلوب نطقها" });
+      return void res.status(400).json({ error: "الرجاء تحديد الجملة المطلوب نطقها" });
     }
 
     const stt = await transcribeAudio(file.buffer, file.mimetype || "audio/webm", "sv");
     if (!stt) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
     const heard = stt.text;
 
@@ -127,7 +127,7 @@ router.post("/ai-teacher/pronunciation", upload.single("audio"), async (req, res
       { model: MODEL, json: true, maxOutputTokens: 600 }
     );
     if (!result) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     const parsed = JSON.parse(result.text || "{}");
@@ -142,12 +142,12 @@ router.post("/ai-teacher/transcribe", upload.single("audio"), async (req, res) =
   try {
     const file = req.file;
     if (!file) {
-      return res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
+      return void res.status(400).json({ error: "لم يتم إرسال أي تسجيل صوتي" });
     }
 
     const stt = await transcribeAudio(file.buffer, file.mimetype || "audio/webm");
     if (!stt) {
-      return res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
+      return void res.status(503).json({ error: AI_NOT_CONFIGURED_MESSAGE, aiDisabled: true });
     }
 
     res.json({ text: stt.text });

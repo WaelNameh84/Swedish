@@ -719,6 +719,12 @@ const scenarios: ScenarioData[] = [
       { speaker: "A", speakerName: "ياسمين", speakerRole: "مسافرة", textSv: "Nej, ingenting särskilt. Bara personliga tillhörigheter.", textAr: "لا، لا شيء خاص. فقط أشياء شخصية.", phonetic: "" },
       { speaker: "B", speakerName: "ضابط الجوازات", speakerRole: "ضابط جوازات", textSv: "Perfekt, allt ser bra ut. Välkommen till Sverige!", textAr: "ممتاز، كل شيء يبدو جيداً. أهلاً بك في السويد!", phonetic: "", noteAr: "'Välkommen' هي التحية الرسمية عند الترحيب." },
     ],
+    quiz: [
+      { question: "ما معنى syftet med resan؟", options: ["موعد الرحلة", "الغرض من الرحلة", "سعر التذكرة", "مكان الإقامة"], correct: 1, explanation: "السؤال عن سبب الزيارة." },
+      { question: "كم يوماً ستبقى ياسمين؟", options: ["خمسة أيام", "سبعة أيام", "عشرة أيام", "أسبوعان"], correct: 2, explanation: "قالت: Jag stannar i tio dagar." },
+      { question: "ما معنى återresebiljett؟", options: ["تذكرة ذهاب", "بطاقة الصعود", "تذكرة العودة", "تأشيرة"], correct: 2, explanation: "تعني تذكرة العودة." },
+      { question: "كيف تسأل عن الأشياء التي يجب التصريح عنها؟", options: ["Hur länge stannar du?", "Har du något att deklarera?", "Vad heter du?", "Var bor du?"], correct: 1, explanation: "هذا سؤال موظف الجمارك." },
+    ],
   },
 
   // ══════════════════════════════════════════════════════════════════════════

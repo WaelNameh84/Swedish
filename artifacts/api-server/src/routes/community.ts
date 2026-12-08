@@ -71,10 +71,10 @@ router.get("/community/leaderboard", async (req, res) => {
     };
     const all = [...DEMO_LEARNERS.map((l) => ({ ...l, isYou: false })), you].sort((a, b) => b.xp - a.xp);
     const ranked = all.map((row, idx) => ({ ...row, rank: idx + 1 }));
-    res.json({ leaderboard: ranked, yourRank: ranked.find((r) => r.isYou)?.rank ?? null, isDemoData: true });
+    return res.json({ leaderboard: ranked, yourRank: ranked.find((r) => r.isYou)?.rank ?? null, isDemoData: true });
   } catch (err) {
     req.log.error({ err }, "Failed to build leaderboard");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -84,10 +84,10 @@ router.get("/community/friends", async (req, res) => {
     const progress = await getProgress(req.userId!);
     const friendIds = new Set(progress?.friendIds ?? []);
     const friends = DEMO_LEARNERS.map((l) => ({ ...l, isFriend: friendIds.has(l.id) }));
-    res.json({ friends, isDemoData: true });
+    return res.json({ friends, isDemoData: true });
   } catch (err) {
     req.log.error({ err }, "Failed to list friends");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -108,10 +108,10 @@ router.post("/community/friends/:id/toggle", async (req, res) => {
       .update(userProgressTable)
       .set({ friendIds: Array.from(current) })
       .where(eq(userProgressTable.id, progress.id));
-    res.json({ id, isFriend: nowFriend });
+    return res.json({ id, isFriend: nowFriend });
   } catch (err) {
     req.log.error({ err }, "Failed to toggle friend");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -121,10 +121,10 @@ router.get("/community/groups", async (req, res) => {
     const progress = await getProgress(req.userId!);
     const joined = new Set(progress?.joinedGroupIds ?? []);
     const groups = DEMO_GROUPS.map((g) => ({ ...g, isJoined: joined.has(g.id) }));
-    res.json({ groups, isDemoData: true });
+    return res.json({ groups, isDemoData: true });
   } catch (err) {
     req.log.error({ err }, "Failed to list groups");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -145,10 +145,10 @@ router.post("/community/groups/:id/toggle", async (req, res) => {
       .update(userProgressTable)
       .set({ joinedGroupIds: Array.from(current) })
       .where(eq(userProgressTable.id, progress.id));
-    res.json({ id, isJoined: nowJoined });
+    return res.json({ id, isJoined: nowJoined });
   } catch (err) {
     req.log.error({ err }, "Failed to toggle group");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -166,10 +166,10 @@ router.get("/community/competitions", async (req, res) => {
         yourXp: progress?.xpPoints ?? 0,
       };
     });
-    res.json({ competitions, isDemoData: true });
+    return res.json({ competitions, isDemoData: true });
   } catch (err) {
     req.log.error({ err }, "Failed to list competitions");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 

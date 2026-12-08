@@ -176,7 +176,7 @@ export default function LessonsPage() {
                   return (
                     <Link
                       key={lesson.id}
-                      href={!isLocked ? `/lessons/${lesson.id}` : undefined}
+                      href={!isLocked ? `/lessons/${lesson.id}` : "#"}
                       onClick={(e) => { if (isLocked) e.preventDefault(); }}
                       className={cn(
                         "relative bg-card border border-card-border rounded-2xl overflow-hidden transition-all duration-300 block",

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type FormEvent } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -14,6 +14,7 @@ import LessonsPage from '@/pages/LessonsPage';
 import LessonDetailPage from '@/pages/LessonDetailPage';
 import DictionaryPage from '@/pages/DictionaryPage';
 import VerbsPage from '@/pages/VerbsPage';
+import PronounsPage from '@/pages/PronounsPage';
 import AiTeacherHubPage from '@/pages/AiTeacherHubPage';
 import AiToolPage from '@/pages/AiToolPage';
 import PronunciationPage from '@/pages/PronunciationPage';
@@ -71,6 +72,7 @@ import AdminReportsPage from '@/pages/admin/AdminReportsPage';
 import AdminBackupPage from '@/pages/admin/AdminBackupPage';
 import AdminLanguagesPage from '@/pages/admin/AdminLanguagesPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
+import AdminContentStudioPage from '@/pages/admin/AdminContentStudioPage';
 import AppSidebar from '@/components/AppSidebar';
 import VoiceTranslator from '@/components/VoiceTranslator';
 import BiometricLoginButton from '@/components/BiometricLoginButton';
@@ -211,6 +213,7 @@ function ProtectedApp() {
           <Route path="/lessons/:id" component={LessonDetailPage} />
           <Route path="/dictionary" component={DictionaryPage} />
           <Route path="/verbs" component={VerbsPage} />
+          <Route path="/pronouns" component={PronounsPage} />
           <Route path="/conversations" component={ConversationsPage} />
           <Route path="/chat" component={ChatPage} />
           <Route path="/ai-teacher" component={AiTeacherHubPage} />
@@ -274,18 +277,69 @@ function ProtectedApp() {
 // session check), but that password now just *claims* admin rights for the
 // signer's own normal account — so we require a real sign-in before letting
 // anyone reach that password prompt at all.
-function AdminGate({ Component }: { Component: () => JSX.Element }) {
+function AdminGate({ Component }: { Component: ComponentType }) {
+  const [status, setStatus] = useState<"checking" | "password" | "authorized">("checking");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const apiBase = basePath ? `${basePath}/api` : "/api";
+
+  useEffect(() => {
+    let active = true;
+    fetch(apiBase + "/admin/auth/session", { credentials: "include" })
+      .then(async (response) => response.ok ? response.json() : { authenticated: false })
+      .then((data) => { if (active) setStatus(data.authenticated ? "authorized" : "password"); })
+      .catch(() => { if (active) setStatus("password"); });
+    return () => { active = false; };
+  }, [apiBase]);
+
+  async function claimAdmin(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
+    try {
+      const response = await fetch(apiBase + "/admin/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر التحقق من كلمة المرور");
+      setPassword("");
+      setStatus("authorized");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "تعذر الاتصال بالخادم");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <>
-      <Show when="signed-in">
-        <Component />
-      </Show>
-      <Show when="signed-out">
-        <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background px-4 text-center" dir="rtl">
-          <p className="text-lg font-medium">سجّل الدخول بحسابك العادي أولاً للوصول إلى لوحة تحكم المسؤول</p>
-          <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+    <Show when="signed-in">
+      {status === "checking" ? (
+        <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground" dir="rtl">جارٍ التحقق من صلاحية المسؤول…</div>
+      ) : status === "password" ? (
+        <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4" dir="rtl">
+          <form onSubmit={claimAdmin} className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 space-y-4">
+            <div className="text-center space-y-2">
+              <h1 className="text-xl font-bold">دخول المسؤول</h1>
+              <p className="text-sm text-muted-foreground">أدخل كلمة مرور المسؤول مرة واحدة لربط صلاحية الإدارة بحسابك.</p>
+            </div>
+            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="كلمة مرور المسؤول" className="w-full rounded-xl border border-input bg-background p-3 text-center" dir="ltr" />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <button type="submit" disabled={!password || submitting} className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground disabled:opacity-50">{submitting ? "جارٍ التحقق…" : "دخول لوحة الإدارة"}</button>
+          </form>
         </div>
-      </Show>
+      ) : <Component />}
+    </Show>
+    <Show when="signed-out">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background px-4 text-center" dir="rtl">
+        <p className="text-lg font-medium">سجّل الدخول بحسابك أولاً للوصول إلى لوحة الإدارة</p>
+        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      </div>
+    </Show>
     </>
   );
 }
@@ -305,6 +359,7 @@ function AppRoutes() {
       <Route path="/admin/conversations" component={() => <AdminGate Component={AdminConversationsPage} />} />
       <Route path="/admin/exams" component={() => <AdminGate Component={AdminExamsPage} />} />
       <Route path="/admin/ai" component={() => <AdminGate Component={AdminAIPage} />} />
+      <Route path="/admin/content-studio" component={() => <AdminGate Component={AdminContentStudioPage} />} />
       <Route path="/admin/ai-keys" component={() => <AdminGate Component={AdminAIKeysPage} />} />
       <Route path="/admin/reports" component={() => <AdminGate Component={AdminReportsPage} />} />
       <Route path="/admin/backup" component={() => <AdminGate Component={AdminBackupPage} />} />

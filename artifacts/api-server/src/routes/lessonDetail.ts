@@ -19,7 +19,7 @@ router.get("/lessons/:id", async (req, res) => {
       .where(eq(lessonSectionsTable.lessonId, id))
       .orderBy(asc(lessonSectionsTable.orderIndex));
 
-    res.json({
+    return res.json({
       id: lesson.id,
       title: lesson.title,
       titleSv: lesson.titleSv,
@@ -42,7 +42,7 @@ router.get("/lessons/:id", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Failed to get lesson detail");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -62,10 +62,10 @@ router.post("/lessons/:id/progress", async (req, res) => {
       .returning();
 
     if (!updated) return res.status(404).json({ error: "Lesson not found" });
-    res.json({ id: updated.id, completionPercentage: updated.completionPercentage });
+    return res.json({ id: updated.id, completionPercentage: updated.completionPercentage });
   } catch (err) {
     req.log.error({ err }, "Failed to update lesson progress");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
