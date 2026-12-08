@@ -30,7 +30,8 @@ const groups: { id: string; title: string; description: string; items: Pronoun[]
     {sv:"hennes",ar:"ملكها",type:"ملكية",example:"Det är hennes väska.",exampleAr:"هذه حقيبتها.",note:"لا تتغير بحسب جنس الشيء المملوك."},
     {sv:"vår / vårt / våra",ar:"ملكنا",type:"ملكية",example:"Det är vårt hem.",exampleAr:"هذا منزلنا.",note:"تتبع جنس وعدد الاسم المملوك."},
     {sv:"er / ert / era",ar:"ملككم",type:"ملكية",example:"Är det er bil?",exampleAr:"هل هذه سيارتكم؟",note:"تتبع جنس وعدد الاسم المملوك."},
-    {sv:"deras",ar:"ملكهم",type:"ملكية",example:"Det är deras barn.",exampleAr:"هذا طفلهم.",note:"لا تتغير بحسب جنس الشيء المملوك."}
+    {sv:"deras",ar:"ملكهم",type:"ملكية",example:"Det är deras barn.",exampleAr:"هذا طفلهم.",note:"لا تتغير بحسب جنس الشيء المملوك."},
+    {sv:"sin / sitt / sina",ar:"ملكه هو / ملكها هي / ملكهم هم",type:"ملكية انعكاسية",example:"Hon älskar sin familj.",exampleAr:"هي تحب عائلتها هي.",note:"تعود الملكية على فاعل الجملة نفسه؛ تختلف عن hennes أو deras."}
   ]},
   { id:"reflexive", title:"الضمائر الانعكاسية", description:"تعود على فاعل الجملة نفسه.", items:[
     {sv:"sig",ar:"نفسه / نفسها",type:"انعكاسي",example:"Hon tvättar sig.",exampleAr:"هي تغتسل.",note:"يُستخدم مع han وhon وden وdet وde."},
@@ -48,7 +49,11 @@ const groups: { id: string; title: string; description: string; items: Pronoun[]
     {sv:"som",ar:"الذي / التي",type:"وصل",example:"Boken som jag läser är bra.",exampleAr:"الكتاب الذي أقرؤه جيد.",note:"تربط جملة وصفية بما قبلها."},
     {sv:"någon / något / några",ar:"أحد / شيء / بعض",type:"غير محدد",example:"Har du några frågor?",exampleAr:"هل لديك بعض الأسئلة؟",note:"تتغير بحسب جنس الاسم وعدده."},
     {sv:"ingen / inget / inga",ar:"لا أحد / لا شيء",type:"نفي",example:"Jag har inga pengar.",exampleAr:"ليس لدي أي مال.",note:"تتغير بحسب جنس الاسم وعدده."},
-    {sv:"alla",ar:"الجميع / كل",type:"كمية",example:"Alla är här.",exampleAr:"الجميع هنا.",note:"تُستخدم للدلالة على الشمول."}
+    {sv:"alla",ar:"الجميع / كل",type:"كمية",example:"Alla är här.",exampleAr:"الجميع هنا.",note:"تُستخدم للدلالة على الشمول."},
+    {sv:"man",ar:"المرء / الناس بشكل عام",type:"شخصي غير محدد",example:"Man lär sig genom att öva.",exampleAr:"يتعلم المرء من خلال التدريب.",note:"فاعل عام لا يشير إلى شخص محدد."},
+    {sv:"varandra",ar:"بعضهم بعضاً",type:"متبادل",example:"De hjälper varandra.",exampleAr:"هم يساعدون بعضهم بعضاً.",note:"يُستخدم عندما يقوم شخصان أو أكثر بالفعل تجاه بعضهم."},
+    {sv:"själv / själva",ar:"نفسه / بأنفسهم",type:"توكيد",example:"Jag gjorde det själv.",exampleAr:"فعلت ذلك بنفسي.",note:"يؤكد أن الشخص قام بالفعل بنفسه."},
+    {sv:"en",ar:"واحد / المرء (بحسب السياق)",type:"ضمير غير محدد",example:"Det är svårt när en är trött.",exampleAr:"يكون الأمر صعباً عندما يكون المرء متعباً.",note:"قد يُستخدم بصيغة عامة في بعض اللهجات والسياقات؛ man أكثر شيوعاً في السويدية القياسية."}
   ]}
 ];
 
