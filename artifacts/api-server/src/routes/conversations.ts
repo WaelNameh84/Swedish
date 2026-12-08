@@ -19,10 +19,10 @@ router.get("/conversations", async (req, res) => {
       ) as typeof query;
     }
     const rows = await query.orderBy(asc(conversationsTable.id));
-    res.json(rows.map(fmt));
+    return res.json(rows.map(fmt));
   } catch (err) {
     req.log.error({ err }, "Failed to get conversations");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -40,7 +40,7 @@ router.get("/conversations/:id", async (req, res) => {
       .where(eq(conversationLinesTable.conversationId, id))
       .orderBy(asc(conversationLinesTable.orderIndex));
 
-    res.json({
+    return res.json({
       ...fmt(conv),
       lines: lines.map(l => ({
         id: l.id,
@@ -57,7 +57,7 @@ router.get("/conversations/:id", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Failed to get conversation");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
