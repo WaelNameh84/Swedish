@@ -14,7 +14,7 @@ router.get("/words/new", async (req, res) => {
       .orderBy(desc(wordsTable.learnedAt))
       .limit(10);
 
-    res.json(
+    return res.json(
       rows.map((row) => ({
         id: row.id,
         word: row.word,
@@ -27,7 +27,7 @@ router.get("/words/new", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Failed to get new words");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -47,7 +47,7 @@ router.get("/words/daily", async (req, res) => {
       dailyWords.push(allWords[(startIdx + i) % allWords.length]);
     }
 
-    res.json(
+    return res.json(
       dailyWords.map((row) => ({
         id: row.id,
         word: row.word,
@@ -60,7 +60,7 @@ router.get("/words/daily", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Failed to get daily words");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
