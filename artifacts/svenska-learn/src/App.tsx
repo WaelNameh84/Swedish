@@ -333,6 +333,12 @@ function AdminGate({ Component }: { Component: ComponentType }) {
         </div>
       ) : <Component />}
     </Show>
+    <Show when="signed-out">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background px-4 text-center" dir="rtl">
+        <p className="text-lg font-medium">سجّل الدخول بحسابك أولاً للوصول إلى لوحة الإدارة</p>
+        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      </div>
+    </Show>
   );
 }
 
