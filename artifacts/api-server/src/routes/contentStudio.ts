@@ -113,32 +113,42 @@ router.post("/content-studio/drafts/:id/publish", async (req, res) => {
     const draft = parseStored(row);
     if (!draft) return res.status(422).json({ error: "المسودة المخزنة غير صالحة" });
 
-    const [conversation] = await db.insert(conversationsTable).values({
-      title: draft.title,
-      titleAr: draft.titleAr,
-      scenario: draft.scenario,
-      category: draft.category,
-      difficulty: draft.level.toLowerCase(),
-      vocabList: draft.vocabList,
-      grammarTips: draft.grammarTips,
-      quiz: draft.quiz,
-    }).returning({ id: conversationsTable.id });
+    const published = await db.transaction(async (tx) => {
+      const [conversation] = await tx.insert(conversationsTable).values({
+        title: draft.title,
+        titleAr: draft.titleAr,
+        scenario: draft.scenario,
+        category: draft.category,
+        difficulty: draft.level.toLowerCase(),
+        culturalNotes: JSON.stringify({
+          summaryAr: draft.summaryAr,
+          characters: draft.characters,
+          continuity: row.prompt,
+          source: "admin-reviewed-ai-draft",
+        }),
+        vocabList: draft.vocabList,
+        grammarTips: draft.grammarTips,
+        quiz: draft.quiz,
+      }).returning({ id: conversationsTable.id });
 
-    await db.insert(conversationLinesTable).values(draft.lines.map((line, index) => ({
-      conversationId: conversation.id,
-      orderIndex: index + 1,
-      speaker: line.speaker,
-      speakerName: line.speakerName,
-      speakerRole: line.speakerRole ?? null,
-      textSv: line.textSv,
-      textAr: line.textAr,
-      phonetic: line.phonetic ?? null,
-      noteAr: line.noteAr ?? null,
-    })));
+      await tx.insert(conversationLinesTable).values(draft.lines.map((line, index) => ({
+        conversationId: conversation.id,
+        orderIndex: index + 1,
+        speaker: line.speaker,
+        speakerName: line.speakerName,
+        speakerRole: line.speakerRole ?? null,
+        textSv: line.textSv,
+        textAr: line.textAr,
+        phonetic: line.phonetic ?? null,
+        noteAr: line.noteAr ?? null,
+      })));
 
-    await db.update(aiHistoryTable).set({ toolName: "content_draft_published" })
-      .where(eq(aiHistoryTable.id, id));
-    return res.status(201).json({ published: true, conversationId: conversation.id, title: draft.title });
+      await tx.update(aiHistoryTable).set({ toolName: "content_draft_published" })
+        .where(eq(aiHistoryTable.id, id));
+      return { id: conversation.id };
+    });
+
+    return res.status(201).json({ published: true, conversationId: published.id, title: draft.title });
   } catch (err) {
     req.log.error({ err }, "Content draft publishing failed");
     return res.status(500).json({ error: "تعذر نشر المحتوى" });
