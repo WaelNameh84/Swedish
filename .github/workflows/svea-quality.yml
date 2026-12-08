@@ -44,3 +44,6 @@ jobs:
 
       - name: Build learning app
         run: pnpm --filter @workspace/svenska-learn build
+
+      - name: Build API server
+        run: pnpm --filter @workspace/api-server build
