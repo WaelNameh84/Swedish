@@ -71,8 +71,8 @@ function speakSv(text: string, rate = 0.85) {
 
 // ─── Highlight vocab words in Swedish text ───────────────────────────────────
 function HighlightedSv({
-  text, vocabList, className
-}: { text: string; vocabList: { sv: string }[]; className?: string }) {
+  text, vocabList, className, onWordSelect
+}: { text: string; vocabList: { sv: string; ar?: string }[]; className?: string; onWordSelect?: (word: { sv: string; ar?: string }) => void }) {
   if (!vocabList.length) return <span className={className}>{text}</span>;
 
   // Build sorted list of vocab words (longest first to handle substrings)
@@ -88,8 +88,15 @@ function HighlightedSv({
     <span className={className}>
       {parts.map((part, i) => {
         const isHighlight = words.some(w => w.toLowerCase() === part.toLowerCase());
+        const entry = vocabList.find(v => v.sv.trim().toLowerCase() === part.toLowerCase());
         return isHighlight ? (
-          <span key={i} className="text-[#0055A4] font-extrabold">{part}</span>
+          <button
+            key={i}
+            type="button"
+            onClick={() => entry && onWordSelect?.(entry)}
+            title={entry?.ar ? `${part} — ${entry.ar}` : "اضغط لعرض المفردة"}
+            className="inline rounded px-0.5 text-[#0055A4] font-extrabold underline decoration-dotted underline-offset-4 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0055A4]"
+          >{part}</button>
         ) : (
           <span key={i}>{part}</span>
         );
@@ -349,11 +356,17 @@ function SceneViewer({
   const [showDone, setShowDone] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [autoPlaying, setAutoPlaying] = useState(false);
+  const [selectedWord, setSelectedWord] = useState<{ sv: string; ar?: string } | null>(null);
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentLine = lines[sceneIdx];
   // Use per-scene image if available, fall back to conversation image
   const currentBgImage = currentLine?.sceneImageUrl || getSceneImage(conv);
+
+  useEffect(() => {
+    setImgError(false);
+    setSelectedWord(null);
+  }, [currentBgImage, sceneIdx]);
 
   const goNext = useCallback(() => {
     if (sceneIdx < lines.length - 1) {
@@ -552,8 +565,20 @@ function SceneViewer({
                   <HighlightedSv
                     text={currentLine.textSv}
                     vocabList={conv.vocabList}
+                    onWordSelect={setSelectedWord}
                     className="text-[18px] font-black text-gray-900 leading-snug"
                   />
+                  {selectedWord && (
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-blue-50 px-3 py-2" dir="rtl">
+                      <div className="min-w-0 text-right">
+                        <p className="text-sm font-extrabold text-[#0055A4]" dir="ltr">{selectedWord.sv}</p>
+                        <p className="text-xs font-semibold text-gray-700">{selectedWord.ar || "لا تتوفر ترجمة لهذه المفردة بعد"}</p>
+                      </div>
+                      <button type="button" onClick={() => speakSv(selectedWord.sv)} aria-label="استمع إلى الكلمة" className="shrink-0 rounded-full bg-white p-2 text-[#0055A4] shadow-sm">
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                   {currentLine.phonetic && (
                     <p className="text-[11px] text-gray-400 font-mono mt-1">/{currentLine.phonetic}/</p>
                   )}
