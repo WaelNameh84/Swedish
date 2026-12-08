@@ -21,7 +21,6 @@ import adminRouter from "./admin";
 import adminAuthRouter from "./adminAuth";
 import adminKeysRouter from "./adminKeys";
 import userSettingsRouter from "./userSettings";
-import webauthnRouter from "./webauthn";
 import dailyLearningRouter from "./dailyLearning";
 import contentStudioRouter from "./contentStudio";
 
@@ -49,7 +48,6 @@ router.use(adminAuthRouter);
 router.use(adminRouter);
 router.use(adminKeysRouter);
 router.use(userSettingsRouter);
-router.use(webauthnRouter);
 router.use(dailyLearningRouter);
 router.use(contentStudioRouter);
 
