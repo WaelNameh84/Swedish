@@ -72,9 +72,22 @@ router.post("/content-studio/drafts", async (req, res) => {
       return res.status(422).json({ error: "إحدى إجابات الاختبار تشير إلى خيار غير موجود" });
     }
     if (draft.level !== level) return res.status(422).json({ error: "المستوى داخل المحتوى لا يطابق المستوى المطلوب" });
-    const conversationWords = new Set(draft.lines.flatMap((line) => line.textSv.toLocaleLowerCase("sv").match(/[\\p{L}]+/gu) ?? []));
+    if (draft.lines.some((line) => line.speaker !== "A" && line.speaker !== "B")) {
+      return res.status(422).json({ error: "رمز المتحدث يجب أن يكون A أو B" });
+    }
+    const characterNames = new Set(draft.characters.map((character) => character.name));
+    const speakersInLines = new Set(draft.lines.map((line) => line.speakerName));
+    if ([...speakersInLines].some((name) => !characterNames.has(name)) || [...characterNames].some((name) => !speakersInLines.has(name))) {
+      return res.status(422).json({ error: "أسماء الشخصيات في الحوار لا تطابق قائمة الشخصيات" });
+    }
+    const dialogueText = draft.lines.map((line) => line.textSv.toLocaleLowerCase("sv")).join(" ");
+    const conversationWords = new Set(dialogueText.match(/[\\p{L}]+/gu) ?? []);
     const missingWords = draft.vocabList.filter((item) => !conversationWords.has(item.sv.toLocaleLowerCase("sv")));
     if (missingWords.length) return res.status(422).json({ error: "بعض المفردات لا تظهر في الحوار", missingWords: missingWords.map((item) => item.sv) });
+    const detachedGrammar = draft.grammarTips.filter((tip) => !dialogueText.includes(tip.example.toLocaleLowerCase("sv")));
+    if (detachedGrammar.length) {
+      return res.status(422).json({ error: "أمثلة القواعد يجب أن تكون موجودة حرفياً في الحوار", grammarExamples: detachedGrammar.map((tip) => tip.example) });
+    }
 
     const [saved] = await db.insert(aiHistoryTable).values({
       toolName: "content_draft_pending",
