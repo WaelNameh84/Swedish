@@ -18,8 +18,10 @@ import {
   notificationsTable,
 } from "@workspace/db";
 import { count, sql, desc } from "drizzle-orm";
+import { requireAdmin } from "../middlewares/adminAuth";
 
 const router = Router();
+router.use(requireAdmin);
 
 // GET /admin/overview — dashboard stats
 router.get("/admin/overview", async (_req, res) => {
