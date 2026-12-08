@@ -72,6 +72,7 @@ import AdminReportsPage from '@/pages/admin/AdminReportsPage';
 import AdminBackupPage from '@/pages/admin/AdminBackupPage';
 import AdminLanguagesPage from '@/pages/admin/AdminLanguagesPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
+import AdminContentStudioPage from '@/pages/admin/AdminContentStudioPage';
 import AppSidebar from '@/components/AppSidebar';
 import VoiceTranslator from '@/components/VoiceTranslator';
 import BiometricLoginButton from '@/components/BiometricLoginButton';
@@ -307,6 +308,7 @@ function AppRoutes() {
       <Route path="/admin/conversations" component={() => <AdminGate Component={AdminConversationsPage} />} />
       <Route path="/admin/exams" component={() => <AdminGate Component={AdminExamsPage} />} />
       <Route path="/admin/ai" component={() => <AdminGate Component={AdminAIPage} />} />
+      <Route path="/admin/content-studio" component={() => <AdminGate Component={AdminContentStudioPage} />} />
       <Route path="/admin/ai-keys" component={() => <AdminGate Component={AdminAIKeysPage} />} />
       <Route path="/admin/reports" component={() => <AdminGate Component={AdminReportsPage} />} />
       <Route path="/admin/backup" component={() => <AdminGate Component={AdminBackupPage} />} />
