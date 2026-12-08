@@ -2086,7 +2086,7 @@ async function seed() {
       const existingRows = await tx
         .select()
         .from(conversationsTable)
-        .where(eq(conversationsTable.scenario, s.scenario))
+        .where(eq(conversationsTable.title, s.title))
         .limit(1);
 
       const values = {
