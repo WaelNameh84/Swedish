@@ -18,7 +18,7 @@ import {
   Lock,
   Volume2,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import {
   useGetDailyChallenges,
   useCompleteChallenge,
@@ -50,7 +50,7 @@ const container = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.07 } },
 };
-const item = {
+const item: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 280, damping: 22 } },
 };
@@ -247,7 +247,7 @@ function Dashboard({ level, onChangeLevel }: { level: Level; onChangeLevel: () =
 
                     <div className="flex items-center gap-1 text-muted-foreground shrink-0">
                       <Clock className="w-3.5 h-3.5" />
-                      <span className="text-xs">{lesson.duration}د</span>
+                      <span className="text-xs">{lesson.durationMinutes}د</span>
                     </div>
                   </div>
                 </Link>
