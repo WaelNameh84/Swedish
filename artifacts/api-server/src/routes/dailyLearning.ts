@@ -23,9 +23,13 @@ const DAILY_VERBS = 3;
 router.get("/learning/daily", async (req, res) => {
   try {
     const now = new Date();
-    const dayIndex = Math.floor(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / DAY_MS
-    );
+    const date = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Stockholm",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(now);
+    const dayIndex = Math.floor(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
 
     const [conversationCount, wordCount, verbCount] = await Promise.all([
       db.select({ value: count() }).from(conversationsTable),
@@ -78,7 +82,7 @@ router.get("/learning/daily", async (req, res) => {
       : [];
 
     res.json({
-      date: now.toISOString().slice(0, 10),
+      date,
       rotation: "daily",
       library: {
         conversations: totalConversations,
