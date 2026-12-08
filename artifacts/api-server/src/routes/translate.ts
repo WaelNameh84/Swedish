@@ -76,10 +76,10 @@ router.post("/translate", async (req, res) => {
     };
 
     if (!text?.trim()) {
-      return res.status(400).json({ error: "الرجاء إدخال نص للترجمة" });
+      return void res.status(400).json({ error: "الرجاء إدخال نص للترجمة" });
     }
     if (!target) {
-      return res.status(400).json({ error: "الرجاء تحديد اللغة الهدف" });
+      return void res.status(400).json({ error: "الرجاء تحديد اللغة الهدف" });
     }
 
     const sl = source && source !== "auto" ? source : "auto";
