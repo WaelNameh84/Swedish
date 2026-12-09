@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, ChevronLeft, Lightbulb, RotateCcw, Sparkles, Volume2, WandSparkles } from "lucide-react";
 import { speak } from "@/lib/speech";
+import { VerbScene } from "@/components/VerbScene";
 
 type Lesson = { id: string; title: string; rule: string; pattern: string[]; example: string; meaning: string; note: string };
 const lessons: Lesson[] = [
@@ -13,6 +14,8 @@ const lessons: Lesson[] = [
   { id: "place", title: "أضف المكان", rule: "بعد الفعل أضف المكان لتصبح الجملة أوضح.", pattern: ["الفاعل", "الفعل", "المكان"], example: "Vi bor i Sverige.", meaning: "نحن نسكن في السويد.", note: "حروف الجر جزء مهم من التعبير: i Sverige، på jobbet، hemma." },
   { id: "because", title: "اربط جملتين", rule: "استخدم eftersom أو men لشرح السبب أو إضافة contrast.", pattern: ["الجملة الأولى", "eftersom / men", "الجملة الثانية"], example: "Jag stannar hemma eftersom jag är sjuk.", meaning: "سأبقى في المنزل لأنني مريض.", note: "بعد eftersom تصبح الجملة التابعة بترتيبها الخاص؛ لاحظ: jag inte är sjuk." }
 ];
+
+const LESSON_SCENES: Record<string, string> = { basic: "lära", time: "arbeta", not: "stänga", question: "fråga", modal: "kunna", adjective: "bo", place: "gå", because: "förklara" };
 
 const questions = [
   { prompt: "أنا أتعلم السويدية.", options: ["Jag lär mig svenska.", "Lär jag mig svenska.", "Jag svenska lär mig."], answer: 0, why: "الترتيب الأساسي: الفاعل Jag ثم الفعل lär ثم بقية الجملة." },
@@ -96,7 +99,7 @@ export default function SentenceBuilderPage() {
       </section>
 
       <section className="mb-6 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <div className="mb-4 flex items-start justify-between gap-3"><div><div className="text-xs font-bold text-primary">شرح مبسّط</div><h2 className="mt-1 text-xl font-extrabold">{active.title}</h2></div><BookOpen className="h-6 w-6 text-primary"/></div>
+        <div className="mb-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px] sm:items-center"><div><div className="text-xs font-bold text-primary">شرح مبسّط</div><h2 className="mt-1 text-xl font-extrabold">{active.title}</h2></div><VerbScene verb={LESSON_SCENES[active.id] ?? "tala"} className="!h-36 !w-full rounded-2xl sm:!h-32" /></div>
         <p className="text-sm leading-7">{active.rule}</p>
         <div className="my-4 flex flex-wrap items-center gap-2">{active.pattern.map((part, index) => <span key={index} className="inline-flex items-center gap-2"><span className="rounded-xl bg-primary/10 px-3 py-2 text-sm font-bold text-primary">{part}</span>{index < active.pattern.length - 1 && <ChevronLeft className="h-4 w-4 text-muted-foreground"/>}</span>)}</div>
         <div className="rounded-2xl bg-muted/60 p-4">
