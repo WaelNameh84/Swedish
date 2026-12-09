@@ -1,81 +1,91 @@
-import { useEffect, useState, type ComponentType, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType, type FormEvent } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import NotFound from '@/pages/not-found';
-import Home from '@/pages/Home';
-import WelcomePage from '@/pages/WelcomePage';
-import ConversationsPage from '@/pages/ConversationsPage';
-import ChatPage from '@/pages/ChatPage';
-import LessonsPage from '@/pages/LessonsPage';
-import LessonDetailPage from '@/pages/LessonDetailPage';
-import DictionaryPage from '@/pages/DictionaryPage';
-import VerbsPage from '@/pages/VerbsPage';
-import PronounsPage from '@/pages/PronounsPage';
-import AiTeacherHubPage from '@/pages/AiTeacherHubPage';
-import AiToolPage from '@/pages/AiToolPage';
-import PronunciationPage from '@/pages/PronunciationPage';
-import AudioLearningHubPage from '@/pages/AudioLearningHubPage';
-import RadioPage from '@/pages/audio/RadioPage';
-import SleepModePage from '@/pages/audio/SleepModePage';
-import RepeatPracticePage from '@/pages/audio/RepeatPracticePage';
-import AudioSpeedPage from '@/pages/audio/AudioSpeedPage';
-import AutoTranslatePage from '@/pages/audio/AutoTranslatePage';
-import BackgroundPlaybackPage from '@/pages/audio/BackgroundPlaybackPage';
-import OfflineDownloadPage from '@/pages/audio/OfflineDownloadPage';
-import PronunciationHubPage from '@/pages/PronunciationHubPage';
-import RecordVoicePage from '@/pages/pronunciation/RecordVoicePage';
-import ComparePronunciationPage from '@/pages/pronunciation/ComparePronunciationPage';
-import AIEvaluationPage from '@/pages/pronunciation/AIEvaluationPage';
-import ErrorCorrectionPage from '@/pages/pronunciation/ErrorCorrectionPage';
-import ArticulationPointsPage from '@/pages/pronunciation/ArticulationPointsPage';
-import PronunciationExercisesPage from '@/pages/pronunciation/PronunciationExercisesPage';
-import GamesHubPage from '@/pages/GamesHubPage';
-import WordOrderGame from '@/pages/games/WordOrderGame';
-import MultipleChoiceGame from '@/pages/games/MultipleChoiceGame';
-import FlashcardsGame from '@/pages/games/FlashcardsGame';
-import MissingWordGame from '@/pages/games/MissingWordGame';
-import SpeedChallengeGame from '@/pages/games/SpeedChallengeGame';
-import PictureGame from '@/pages/games/PictureGame';
-import ListeningGame from '@/pages/games/ListeningGame';
-import ExamsHubPage from '@/pages/ExamsHubPage';
-import ExamRunnerPage from '@/pages/exams/ExamRunnerPage';
-import CertificatePage from '@/pages/exams/CertificatePage';
-import PerformanceReportPage from '@/pages/exams/PerformanceReportPage';
-import TranslatorHubPage from '@/pages/TranslatorHubPage';
-import TextTranslatePage from '@/pages/translator/TextTranslatePage';
-import VoiceTranslatePage from '@/pages/translator/VoiceTranslatePage';
-import CameraTranslatePage from '@/pages/translator/CameraTranslatePage';
-import ConversationModePage from '@/pages/translator/ConversationModePage';
-import SettingsPage from '@/pages/SettingsPage';
-import StatisticsPage from '@/pages/StatisticsPage';
-import ProfilePage from '@/pages/ProfilePage';
-import CommunityHubPage from '@/pages/CommunityHubPage';
-import FriendsPage from '@/pages/community/FriendsPage';
-import CompetitionsPage from '@/pages/community/CompetitionsPage';
-import LeaderboardPage from '@/pages/community/LeaderboardPage';
-import GroupsPage from '@/pages/community/GroupsPage';
-import ChallengesPage from '@/pages/community/ChallengesPage';
-import ShareAchievementsPage from '@/pages/community/ShareAchievementsPage';
-import AdminDashboardPage from '@/pages/admin/AdminDashboardPage';
-import AdminUsersPage from '@/pages/admin/AdminUsersPage';
-import AdminLessonsPage from '@/pages/admin/AdminLessonsPage';
-import AdminWordsPage from '@/pages/admin/AdminWordsPage';
-import AdminConversationsPage from '@/pages/admin/AdminConversationsPage';
-import AdminExamsPage from '@/pages/admin/AdminExamsPage';
-import AdminAIPage from '@/pages/admin/AdminAIPage';
-import AdminAIKeysPage from '@/pages/admin/AdminAIKeysPage';
-import AdminReportsPage from '@/pages/admin/AdminReportsPage';
-import AdminBackupPage from '@/pages/admin/AdminBackupPage';
-import AdminLanguagesPage from '@/pages/admin/AdminLanguagesPage';
-import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
-import AdminContentStudioPage from '@/pages/admin/AdminContentStudioPage';
+const NotFound = lazy(() => import('@/pages/not-found'));
+const Home = lazy(() => import('@/pages/Home'));
+const WelcomePage = lazy(() => import('@/pages/WelcomePage'));
+const ConversationsPage = lazy(() => import('@/pages/ConversationsPage'));
+const ChatPage = lazy(() => import('@/pages/ChatPage'));
+const LessonsPage = lazy(() => import('@/pages/LessonsPage'));
+const LessonDetailPage = lazy(() => import('@/pages/LessonDetailPage'));
+const DictionaryPage = lazy(() => import('@/pages/DictionaryPage'));
+const VerbsPage = lazy(() => import('@/pages/VerbsPage'));
+const SentenceBuilderPage = lazy(() => import('@/pages/SentenceBuilderPage'));
+const PronounsPage = lazy(() => import('@/pages/PronounsPage'));
+const AiTeacherHubPage = lazy(() => import('@/pages/AiTeacherHubPage'));
+const AiToolPage = lazy(() => import('@/pages/AiToolPage'));
+const PronunciationPage = lazy(() => import('@/pages/PronunciationPage'));
+const AudioLearningHubPage = lazy(() => import('@/pages/AudioLearningHubPage'));
+const RadioPage = lazy(() => import('@/pages/audio/RadioPage'));
+const SleepModePage = lazy(() => import('@/pages/audio/SleepModePage'));
+const RepeatPracticePage = lazy(() => import('@/pages/audio/RepeatPracticePage'));
+const AudioSpeedPage = lazy(() => import('@/pages/audio/AudioSpeedPage'));
+const AutoTranslatePage = lazy(() => import('@/pages/audio/AutoTranslatePage'));
+const BackgroundPlaybackPage = lazy(() => import('@/pages/audio/BackgroundPlaybackPage'));
+const OfflineDownloadPage = lazy(() => import('@/pages/audio/OfflineDownloadPage'));
+const PronunciationHubPage = lazy(() => import('@/pages/PronunciationHubPage'));
+const RecordVoicePage = lazy(() => import('@/pages/pronunciation/RecordVoicePage'));
+const ComparePronunciationPage = lazy(() => import('@/pages/pronunciation/ComparePronunciationPage'));
+const AIEvaluationPage = lazy(() => import('@/pages/pronunciation/AIEvaluationPage'));
+const ErrorCorrectionPage = lazy(() => import('@/pages/pronunciation/ErrorCorrectionPage'));
+const ArticulationPointsPage = lazy(() => import('@/pages/pronunciation/ArticulationPointsPage'));
+const PronunciationExercisesPage = lazy(() => import('@/pages/pronunciation/PronunciationExercisesPage'));
+const GamesHubPage = lazy(() => import('@/pages/GamesHubPage'));
+const WordOrderGame = lazy(() => import('@/pages/games/WordOrderGame'));
+const MultipleChoiceGame = lazy(() => import('@/pages/games/MultipleChoiceGame'));
+const FlashcardsGame = lazy(() => import('@/pages/games/FlashcardsGame'));
+const MissingWordGame = lazy(() => import('@/pages/games/MissingWordGame'));
+const SpeedChallengeGame = lazy(() => import('@/pages/games/SpeedChallengeGame'));
+const PictureGame = lazy(() => import('@/pages/games/PictureGame'));
+const ListeningGame = lazy(() => import('@/pages/games/ListeningGame'));
+const ExamsHubPage = lazy(() => import('@/pages/ExamsHubPage'));
+const ExamRunnerPage = lazy(() => import('@/pages/exams/ExamRunnerPage'));
+const CertificatePage = lazy(() => import('@/pages/exams/CertificatePage'));
+const PerformanceReportPage = lazy(() => import('@/pages/exams/PerformanceReportPage'));
+const TranslatorHubPage = lazy(() => import('@/pages/TranslatorHubPage'));
+const TextTranslatePage = lazy(() => import('@/pages/translator/TextTranslatePage'));
+const VoiceTranslatePage = lazy(() => import('@/pages/translator/VoiceTranslatePage'));
+const CameraTranslatePage = lazy(() => import('@/pages/translator/CameraTranslatePage'));
+const ConversationModePage = lazy(() => import('@/pages/translator/ConversationModePage'));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
+const StatisticsPage = lazy(() => import('@/pages/StatisticsPage'));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const CommunityHubPage = lazy(() => import('@/pages/CommunityHubPage'));
+const FriendsPage = lazy(() => import('@/pages/community/FriendsPage'));
+const CompetitionsPage = lazy(() => import('@/pages/community/CompetitionsPage'));
+const LeaderboardPage = lazy(() => import('@/pages/community/LeaderboardPage'));
+const GroupsPage = lazy(() => import('@/pages/community/GroupsPage'));
+const ChallengesPage = lazy(() => import('@/pages/community/ChallengesPage'));
+const ShareAchievementsPage = lazy(() => import('@/pages/community/ShareAchievementsPage'));
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
+const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'));
+const AdminLessonsPage = lazy(() => import('@/pages/admin/AdminLessonsPage'));
+const AdminWordsPage = lazy(() => import('@/pages/admin/AdminWordsPage'));
+const AdminConversationsPage = lazy(() => import('@/pages/admin/AdminConversationsPage'));
+const AdminExamsPage = lazy(() => import('@/pages/admin/AdminExamsPage'));
+const AdminAIPage = lazy(() => import('@/pages/admin/AdminAIPage'));
+const AdminAIKeysPage = lazy(() => import('@/pages/admin/AdminAIKeysPage'));
+const AdminReportsPage = lazy(() => import('@/pages/admin/AdminReportsPage'));
+const AdminBackupPage = lazy(() => import('@/pages/admin/AdminBackupPage'));
+const AdminLanguagesPage = lazy(() => import('@/pages/admin/AdminLanguagesPage'));
+const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'));
+const AdminContentStudioPage = lazy(() => import('@/pages/admin/AdminContentStudioPage'));
 import AppSidebar from '@/components/AppSidebar';
 import VoiceTranslator from '@/components/VoiceTranslator';
 import { AudioSettingsProvider } from '@/lib/audioSettings';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -236,7 +246,7 @@ function ClerkProviderWithRoutes() {
     <QueryClientProvider client={queryClient}>
       <AudioSettingsProvider>
         <TooltipProvider>
-          <div><AppRoutes /></div>
+          <Suspense fallback={<div className="min-h-[55vh] flex items-center justify-center gap-3 text-muted-foreground" dir="rtl"><span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" /><span>جارٍ فتح القسم…</span></div>}><AppRoutes /></Suspense>
           <AppSidebar />
           <VoiceTranslator />
           <Toaster />
