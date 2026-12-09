@@ -313,19 +313,14 @@ function SceneViewer({
   const lines = conv.lines ?? [];
   const [sceneIdx, setSceneIdx] = useState(0);
   const [showDone, setShowDone] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [selectedWord, setSelectedWord] = useState<{ sv: string; ar?: string } | null>(null);
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentLine = lines[sceneIdx];
-  // Use per-scene image if available, fall back to conversation image
-  const currentBgImage = currentLine?.sceneImageUrl || getSceneImage(conv);
-
   useEffect(() => {
-    setImgError(false);
     setSelectedWord(null);
-  }, [currentBgImage, sceneIdx]);
+  }, [sceneIdx]);
 
   const goNext = useCallback(() => {
     if (sceneIdx < lines.length - 1) {
@@ -395,30 +390,18 @@ function SceneViewer({
   return (
     <div className="relative w-full h-full flex flex-col overflow-hidden bg-black">
 
-      {/* Background image */}
+      {/* Scenario-matched illustrated scene; dialogue changes above it */}
       <AnimatePresence mode="wait">
         <motion.div
           key={sceneIdx}
-          initial={{ scale: 1.08, opacity: 0.7 }}
+          initial={{ scale: 1.06, opacity: 0.6 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.96, opacity: 0 }}
+          exit={{ scale: 0.98, opacity: 0 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="absolute inset-0"
         >
-          {!imgError ? (
-            <img
-              src={currentBgImage}
-              alt=""
-              className="w-full h-full object-cover"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
-              <span className="text-8xl opacity-20">{conv.emoji}</span>
-            </div>
-          )}
-          {/* Gradient overlay - stronger at bottom for bubbles */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/30" />
+          <VerbScene verb={conv.scenario} fullBleed className="h-full w-full" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/35" />
         </motion.div>
       </AnimatePresence>
 
