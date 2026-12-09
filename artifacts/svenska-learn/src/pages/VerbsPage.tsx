@@ -554,11 +554,10 @@ function VerbReelsViewer({
   onClose: () => void;
 }) {
   const [idx, setIdx] = useState(0);
-  const [imgError, setImgError] = useState(false);
   const [showConj, setShowConj] = useState(false);
   const verb = verbs[idx];
 
-  const goNext = useCallback(() => { if (idx < verbs.length - 1) { setIdx(i => i + 1); setImgError(false); setShowConj(false); } }, [idx, verbs.length]);
+  const goNext = useCallback(() => { if (idx < verbs.length - 1) { setIdx(i => i + 1); setShowConj(false); } }, [idx, verbs.length]);
   const goPrev = useCallback(() => { if (idx > 0) { setIdx(i => i - 1); setImgError(false); setShowConj(false); } }, [idx]);
 
   useEffect(() => {
