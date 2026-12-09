@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Volume2, Star, Clock, BookOpen, Layers, MessageCircle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { VerbScene } from "@/components/VerbScene";
 import type { Verb } from "@/pages/VerbsPage";
 
 // ─── Labels ───────────────────────────────────────────────────────────────────
@@ -86,14 +87,9 @@ export default function VerbDetailSheet({ verb, onClose, isFavorite, isReview, o
             </div>
 
             <div className="overflow-y-auto flex-1">
-              {/* Hero image */}
-              {verb.imageUrl && (
-                <div className="relative w-full h-40">
-                  <img src={verb.imageUrl} alt={verb.infinitiv} className="w-full h-full object-cover"
-                    onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
-                </div>
-              )}
+              <div className="px-5 pt-3">
+                <VerbScene verb={verb.infinitiv} className="h-48 w-full rounded-2xl" />
+              </div>
 
               <div className="px-5 pb-8 space-y-6" dir="rtl">
 
