@@ -6,25 +6,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VerbDetailSheet from "@/components/VerbDetailSheet";
-
-// ─── Category fallback images ─────────────────────────────────────────────────
-const CAT_IMG_V: Record<string, string> = {
-  kommunikation: "https://images.pexels.com/photos/1181533/pexels-photo-1181533.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  arbete:        "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  handel:        "https://images.pexels.com/photos/1435752/pexels-photo-1435752.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  rörelse:       "https://images.pexels.com/photos/2827392/pexels-photo-2827392.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  mat:           "https://images.pexels.com/photos/3184183/pexels-photo-3184183.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  skola:         "https://images.pexels.com/photos/5905709/pexels-photo-5905709.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  sinnen:        "https://images.pexels.com/photos/3807571/pexels-photo-3807571.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  tanke:         "https://images.pexels.com/photos/762687/pexels-photo-762687.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  känsla:        "https://images.pexels.com/photos/3807571/pexels-photo-3807571.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  vardag:        "https://images.pexels.com/photos/1199957/pexels-photo-1199957.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  hem:           "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  kärnverb:      "https://images.pexels.com/photos/4144923/pexels-photo-4144923.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  social:        "https://images.pexels.com/photos/1181533/pexels-photo-1181533.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  fritid:        "https://images.pexels.com/photos/1125848/pexels-photo-1125848.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-  default:       "https://images.pexels.com/photos/1509428/pexels-photo-1509428.jpeg?auto=compress&cs=tinysrgb&w=800&h=1200",
-};
+import { VerbScene } from "@/components/VerbScene";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export interface Verb {
@@ -328,25 +310,9 @@ function VerbCard({ verb, index, isFavorite, isReview, onToggleFavorite, onToggl
       {/* Top: image strip + main info */}
       <div className="flex items-stretch">
         {/* Image column */}
-        {verb.imageUrl ? (
-          <div className="w-20 relative shrink-0">
-            <img
-              src={verb.imageUrl}
-              alt={verb.infinitiv}
-              className="w-full h-full object-cover"
-              onError={e => {
-                const el = (e.target as HTMLImageElement).parentElement!;
-                el.className = "w-20 bg-primary/10 flex items-center justify-center shrink-0";
-                el.innerHTML = `<span class="text-3xl font-black text-primary">${verb.infinitiv[0].toUpperCase()}</span>`;
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-card/20" />
-          </div>
-        ) : (
-          <div className="w-20 bg-primary/10 flex items-center justify-center shrink-0">
-            <span className="text-3xl font-black text-primary">{verb.infinitiv[0].toUpperCase()}</span>
-          </div>
-        )}
+        <div className="w-24 shrink-0 overflow-hidden rounded-r-2xl">
+          <VerbScene verb={verb.infinitiv} className="h-full min-h-[112px] w-full" />
+        </div>
 
         {/* Content */}
         <div className="flex-1 p-3.5 min-w-0">
@@ -612,9 +578,7 @@ function VerbReelsViewer({
 
   if (!verb) return null;
 
-  const bgImage = imgError
-    ? (CAT_IMG_V[verb.category] ?? CAT_IMG_V.default)
-    : (verb.imageUrl ?? CAT_IMG_V[verb.category] ?? CAT_IMG_V.default);
+
   const group = GROUP_LABELS[verb.group];
   const example = verb.examples?.[0];
 
@@ -631,20 +595,8 @@ function VerbReelsViewer({
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 bg-black touch-none"
     >
-      {/* Background image */}
-      <AnimatePresence mode="wait">
-        <motion.img
-          key={verb.id}
-          src={bgImage}
-          alt={verb.infinitiv}
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45 }}
-          className="absolute inset-0 w-full h-full object-cover"
-          onError={() => setImgError(true)}
-        />
-      </AnimatePresence>
+      {/* Semantic animated illustration — never substitute an unrelated stock photo */}
+      <VerbScene verb={verb.infinitiv} fullBleed className="absolute inset-0" />
 
       {/* Dark gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/50" />
