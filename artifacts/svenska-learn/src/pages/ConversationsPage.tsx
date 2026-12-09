@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MCQuiz } from "@/components/MCQuiz";
+import { VerbScene } from "@/components/VerbScene";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ConvLine {
@@ -34,30 +35,6 @@ const DIFF_META: Record<string, { label: string; color: string }> = {
   intermediate: { label: "متوسط",  color: "bg-amber-100 text-amber-700" },
   advanced:     { label: "متقدم",  color: "bg-rose-100 text-rose-700" },
 };
-
-// Scenario → Unsplash photo keyword mapping for fallback images
-const SCENARIO_IMAGES: Record<string, string> = {
-  airport: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&q=80",
-  hospital: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80",
-  school: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80",
-  restaurant: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80",
-  shopping: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80",
-  work: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
-  home: "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=80",
-  park: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80",
-  transport: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&q=80",
-  pharmacy: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=800&q=80",
-  bank: "https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=800&q=80",
-  hotel: "https://images.unsplash.com/photo-1455587734955-081b22074882?w=800&q=80",
-  cafe: "https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=800&q=80",
-  default: "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?w=800&q=80",
-};
-
-function getSceneImage(conv: Conversation): string {
-  if (conv.imageUrl) return conv.imageUrl;
-  const key = conv.scenario?.toLowerCase();
-  return SCENARIO_IMAGES[key] ?? SCENARIO_IMAGES.default;
-}
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -203,7 +180,6 @@ export default function ConversationsPage() {
 // ─── Conversation Card ────────────────────────────────────────────────────────
 function ConvCard({ conv, index, onClick }: { conv: Conversation; index: number; onClick: () => void }) {
   const diff = DIFF_META[conv.difficulty] ?? DIFF_META.beginner;
-  const img = getSceneImage(conv);
 
   return (
     <motion.button
@@ -213,25 +189,13 @@ function ConvCard({ conv, index, onClick }: { conv: Conversation; index: number;
       onClick={onClick}
       className="relative group flex flex-col rounded-2xl overflow-hidden border border-card-border bg-card hover:border-primary/30 hover:shadow-md active:scale-[0.98] transition-all text-right"
     >
-      {/* Image */}
-      <div className="relative h-28 w-full overflow-hidden bg-muted">
-        <img src={img} alt={conv.titleAr} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-
-        {/* Play indicator */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
-            <Play className="w-4 h-4 text-gray-800 ml-0.5" />
-          </div>
-        </div>
-
-        {/* Scene count */}
-        <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm rounded-lg px-2 py-0.5">
-          <span className="text-[9px] text-white font-bold">🇸🇪 {conv.scenario}</span>
-        </div>
+      {/* Illustrated scene selected by the conversation scenario */}
+      <div className="relative h-36 w-full overflow-hidden">
+        <VerbScene verb={conv.scenario} className="h-full w-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+        <div className="absolute top-2 right-2 rounded-lg bg-black/45 px-2 py-1 text-[9px] font-bold text-white backdrop-blur-sm">🇸🇪 {conv.scenario}</div>
         <div className="absolute bottom-2 left-2">
-          <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded-md", diff.color)}>{diff.label}</span>
+          <span className={cn("rounded-md px-1.5 py-0.5 text-[9px] font-black", diff.color)}>{diff.label}</span>
         </div>
       </div>
 
@@ -287,14 +251,9 @@ function ConversationDetail({
       ) : (
         <div className="flex flex-col h-full bg-background">
           {/* Info header */}
-          <div className="relative h-44 shrink-0">
-            <img
-              src={getSceneImage(conv)}
-              alt={conv.titleAr}
-              className="w-full h-full object-cover"
-              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-black/30 to-transparent" />
+          <div className="relative h-44 shrink-0 overflow-hidden">
+            <VerbScene verb={conv.scenario} className="h-full w-full" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-black/10 to-transparent" />
             <button
               onClick={() => onModeChange("scenes")}
               className="absolute top-4 right-4 w-9 h-9 bg-black/40 backdrop-blur-sm rounded-xl flex items-center justify-center text-white hover:bg-black/60 transition-colors"
