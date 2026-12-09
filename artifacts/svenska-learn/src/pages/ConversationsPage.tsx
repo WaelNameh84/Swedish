@@ -191,7 +191,7 @@ function ConvCard({ conv, index, onClick }: { conv: Conversation; index: number;
     >
       {/* Illustrated scene selected by the conversation scenario */}
       <div className="relative h-36 w-full overflow-hidden">
-        <VerbScene verb={conv.scenario} className="h-full w-full" />
+        <VerbScene verb={conv.scenario} conversation className="h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
         <div className="absolute top-2 right-2 rounded-lg bg-black/45 px-2 py-1 text-[9px] font-bold text-white backdrop-blur-sm">🇸🇪 {conv.scenario}</div>
         <div className="absolute bottom-2 left-2">
@@ -252,7 +252,7 @@ function ConversationDetail({
         <div className="flex flex-col h-full bg-background">
           {/* Info header */}
           <div className="relative h-44 shrink-0 overflow-hidden">
-            <VerbScene verb={conv.scenario} className="h-full w-full" />
+            <VerbScene verb={conv.scenario} conversation className="h-full w-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-black/10 to-transparent" />
             <button
               onClick={() => onModeChange("scenes")}
@@ -400,7 +400,7 @@ function SceneViewer({
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="absolute inset-0"
         >
-          <VerbScene verb={conv.scenario} fullBleed className="h-full w-full" />
+          <VerbScene verb={conv.scenario} fullBleed conversation speaker={currentLine?.speaker} className="h-full w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/35" />
         </motion.div>
       </AnimatePresence>
