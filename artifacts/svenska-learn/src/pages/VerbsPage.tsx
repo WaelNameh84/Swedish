@@ -558,7 +558,7 @@ function VerbReelsViewer({
   const verb = verbs[idx];
 
   const goNext = useCallback(() => { if (idx < verbs.length - 1) { setIdx(i => i + 1); setShowConj(false); } }, [idx, verbs.length]);
-  const goPrev = useCallback(() => { if (idx > 0) { setIdx(i => i - 1); setImgError(false); setShowConj(false); } }, [idx]);
+  const goPrev = useCallback(() => { if (idx > 0) { setIdx(i => i - 1); setShowConj(false); } }, [idx]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
